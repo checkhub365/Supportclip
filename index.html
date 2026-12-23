@@ -507,6 +507,23 @@
       font-weight: 700;
       color: var(--blue);
     }
+    .cond-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      vertical-align: middle;
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid var(--amber-line);
+    }
+    .cond-badge.custom {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green-line);
+    }
     .receipt-copy {
       border: 1px solid var(--line-2);
       background: var(--white);
@@ -2070,7 +2087,10 @@
       }
     }
     function jumpToClosureForm() {
-      document.getElementById('c_leadWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const box = document.getElementById('c_calcBox');
+      if (box) box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const areaInp = document.getElementById('c_areaNum');
+      if (areaInp) setTimeout(() => { try { areaInp.focus({ preventScroll: true }); } catch (e) {} }, 320);
     }
 
     function onDockClick() {
@@ -2108,7 +2128,7 @@
     }
     function onHeaderJump() {
       if (activeTab === 'closure') {
-        document.getElementById('c_leadWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        jumpToClosureForm();
       } else {
         const lead = document.getElementById('v_leadWrap');
         if (vCalculated && lead && lead.style.display !== 'none') {
@@ -2122,7 +2142,7 @@
       const btn = document.getElementById('headerJumpBtn');
       if (!btn) return;
       if (activeTab === 'closure') {
-        btn.textContent = '견적 신청 ↓';
+        btn.textContent = cCustomized ? '견적 신청 ↓' : '점포 입력 ↓';
       } else {
         const lead = document.getElementById('v_leadWrap');
         btn.textContent = (vCalculated && lead && lead.style.display !== 'none') ? '견적 신청 ↓' : '조건 입력 ↓';
@@ -2732,6 +2752,7 @@
     };
     let cPref = '문자/카톡 먼저 안내';
     let cBtnText = '철거·중고매입 무료 견적 받기';
+    let cCustomized = false;
 
     function fmtNum(val) {
       const r = Math.round(val * 10) / 10;
@@ -2743,13 +2764,15 @@
     bindPickGroup('c_typeGroup', (val, btn) => {
       cState.typeVal = val;
       cState.typeLabel = btn.dataset.label;
+      cCustomized = true;
       renderClosureLive();
     });
-    bindPickGroup('c_leaseGroup', (val) => { cState.lease = val; renderClosureLive(); });
-    bindPickGroup('c_periodGroup', (val) => { cState.period = val; renderClosureLive(); });
+    bindPickGroup('c_leaseGroup', (val) => { cState.lease = val; cCustomized = true; renderClosureLive(); });
+    bindPickGroup('c_periodGroup', (val) => { cState.period = val; cCustomized = true; renderClosureLive(); });
     bindPickGroup('c_usedGroup', (val, btn) => {
       cState.usedVal = val;
       cState.usedLabel = btn.dataset.label;
+      cCustomized = true;
       renderClosureLive();
     });
 
@@ -2803,6 +2826,7 @@
       }
       renderAreaChipLabels();
       syncPyeongChips();
+      cCustomized = true;
       renderClosureLive();
     }
 
@@ -2824,6 +2848,7 @@
           inp.value = s;
         }
         syncPyeongChips();
+        cCustomized = true;
         renderClosureLive();
       });
     });
@@ -2843,6 +2868,7 @@
         cState.pyeongExact = clamped / SQM_PER_PYEONG;
       }
       syncPyeongChips();
+      cCustomized = true;
       renderClosureLive();
     });
 
@@ -2888,9 +2914,10 @@
       }
 
       convEl.textContent = cUnitMode === 'pyeong' ? `약 ${n.sqm}㎡` : `약 ${n.pyeong}평`;
-      document.getElementById('c_receiptTag').textContent = cUnitMode === 'pyeong'
-        ? `${n.pyeong}평 (약 ${n.sqm}㎡) · ${cState.typeLabel}`
-        : `${n.sqm}㎡ (약 ${n.pyeong}평) · ${cState.typeLabel}`;
+      const areaLabel = cUnitMode === 'pyeong' ? `${n.pyeong}평 (약 ${n.sqm}㎡)` : `${n.sqm}㎡ (약 ${n.pyeong}평)`;
+      const badgeCls = cCustomized ? 'cond-badge custom' : 'cond-badge';
+      const badgeTxt = cCustomized ? '맞춤 조건 반영됨' : '기본값 15평 예시';
+      document.getElementById('c_receiptTag').innerHTML = `${areaLabel} · ${escapeHtml(cState.typeLabel)} <span class="${badgeCls}">${badgeTxt}</span>`;
 
       if (formulaEl) {
         if (!n.eligible) {
@@ -2955,13 +2982,16 @@
       const fTitle = document.getElementById('c_formTitle');
       const fDesc = document.getElementById('c_formDesc');
       const sBtn = document.getElementById('c_submitBtn');
+      const statusNote = cCustomized
+        ? '입력하신 점포 조건이 견적 요약에 반영됩니다.'
+        : '현재 기본값(15평·사무실) 기준입니다. 위에서 점포 면적·업종을 바꾼 뒤 신청해 주세요.';
       if (n.eligible) {
         fTitle.textContent = '철거 + 중고매입 무료 비교견적 받기';
-        fDesc.textContent = '전자세금계산서·전후 사진 발급이 가능한 지역 정식 제휴팀만 선별해 연결합니다.';
+        fDesc.textContent = `${statusNote} 정식 제휴팀만 선별해 연결합니다.`;
         cBtnText = '철거·중고매입 무료 견적 받기';
       } else {
         fTitle.textContent = '지원 제외여도 철거·중고매입 비교견적 가능';
-        fDesc.textContent = '중고 집기 회수금을 챙기고 정식 철거팀 1~2곳 단가를 비교해 부담을 낮출 수 있습니다.';
+        fDesc.textContent = `${statusNote} 중고 집기 회수금을 챙기고 단가를 비교해 보세요.`;
         cBtnText = '철거·중고매입 무료 견적 받기';
       }
       if (!sBtn.disabled) sBtn.textContent = cBtnText;
@@ -2996,6 +3026,7 @@
       document.querySelectorAll('#c_periodGroup .pick-btn').forEach(b => b.classList.toggle('active', b.dataset.val === 'ok'));
       cState.lease = 'ok';
       cState.period = 'ok';
+      cCustomized = true;
 
       renderClosureLive();
       if (labelText) showToast(`${labelText} 조건을 계산기에 반영했습니다.`);
@@ -3023,6 +3054,7 @@
       resetPickGroup('c_leaseGroup', 'ok');
       resetPickGroup('c_periodGroup', 'ok');
       resetPickGroup('c_usedGroup', '0,0');
+      cCustomized = false;
       renderClosureLive();
       showToast('점포 조건을 기본값(15평)으로 초기화했습니다.');
     });
