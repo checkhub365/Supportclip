@@ -1116,6 +1116,23 @@
       pointer-events: none !important;
     }
 
+    .jump-to-form {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+      padding: 6px 11px;
+      border: 1px solid var(--line-2);
+      border-radius: 7px;
+      background: var(--white);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .jump-to-form:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-tint); }
+    @media (min-width: 900px) { .jump-to-form { display: none; } }
+
     /* PC 전용 대기 카드 (모바일에서는 숨김) */
     .pc-standby { display: none; }
     .calc-layout { display: block; }
@@ -1249,9 +1266,11 @@
 
     @media (max-width: 400px) {
       .page-head h1 { font-size: 19px; }
+      .mode-btn { font-size: 13px; padding: 8px 4px; }
+      .pick-btn { font-size: 13px; padding: 9.5px 8px; }
+      .btn-grid-3 .pick-btn { font-size: 12.5px; padding: 9.5px 4px; }
       .f-grid-2 { grid-template-columns: 1fr; }
-      .btn-grid-3 { grid-template-columns: 1fr; }
-      .flow-steps { grid-template-columns: 1fr; }
+      .flow-step { padding: 7px 6px 8px; font-size: 11px; }
       table.mini-table { font-size: 12px; }
       table.mini-table th, table.mini-table td { padding: 9px 4px; }
     }
@@ -1291,6 +1310,8 @@
       <div class="page-head">
         <h1>혁신바우처 자부담과 부가세, 먼저 계산해 보세요</h1>
         <p>제조 소기업 매출 구간별 지원율과 실제로 준비해야 할 초기 현금을 바로 확인합니다.</p>
+      
+        <button type="button" class="jump-to-form" onclick="jumpToVoucherTarget()">조건 입력·견적 바로가기 ↓</button>
       </div>
 
       <div class="calc-layout">
@@ -1307,8 +1328,8 @@
             <div class="q-label">사업자등록증 주 업종</div>
             <p class="q-help">사업자등록증 업태에 제조업이 포함되어 있으면 해당합니다.</p>
             <div class="btn-grid-2" data-q="mfg">
-              <button type="button" class="pick-btn" data-val="yes">제조업 (관련 업종 포함)</button>
-              <button type="button" class="pick-btn" data-val="no">비제조 (유통/서비스)</button>
+              <button type="button" class="pick-btn" data-val="yes">제조업 (관련 포함)</button>
+              <button type="button" class="pick-btn" data-val="no">비제조 (유통·서비스)</button>
             </div>
             <div class="inline-alert" id="v_hint_mfg">비제조 업종은 일반 제조 혁신바우처 대상 외입니다. (스마트상점·수출바우처 등 별도 확인 필요)</div>
           </div>
@@ -1317,11 +1338,11 @@
             <div class="q-label">최근 3년 평균 매출액</div>
             <p class="q-help">매출 구간에 따라 정부 지원 비율이 45%~85%로 나뉩니다.</p>
             <div class="btn-stack" data-q="sales">
-              <button type="button" class="pick-btn left" data-val="3"><span>3억 원 이하</span><span class="sub-txt num">지원 약 85%</span></button>
-              <button type="button" class="pick-btn left" data-val="10"><span>3억 원 초과 ~ 10억 원 이하</span><span class="sub-txt num">지원 약 75%</span></button>
-              <button type="button" class="pick-btn left" data-val="50"><span>10억 원 초과 ~ 50억 원 이하</span><span class="sub-txt num">지원 약 65%</span></button>
-              <button type="button" class="pick-btn left" data-val="140"><span>50억 원 초과 ~ 140억 원 이하</span><span class="sub-txt num">지원 약 45%</span></button>
-              <button type="button" class="pick-btn left" data-val="over"><span>140억 원 초과</span><span class="sub-txt">중기업 이상</span></button>
+              <button type="button" class="pick-btn left" data-val="3"><span>3억 이하</span><span class="sub-txt num">지원 약 85%</span></button>
+              <button type="button" class="pick-btn left" data-val="10"><span>3억 초과 ~ 10억 이하</span><span class="sub-txt num">지원 약 75%</span></button>
+              <button type="button" class="pick-btn left" data-val="50"><span>10억 초과 ~ 50억 이하</span><span class="sub-txt num">지원 약 65%</span></button>
+              <button type="button" class="pick-btn left" data-val="140"><span>50억 초과 ~ 140억 이하</span><span class="sub-txt num">지원 약 45%</span></button>
+              <button type="button" class="pick-btn left" data-val="over"><span>140억 초과</span><span class="sub-txt">중기업 이상</span></button>
             </div>
             <div class="inline-alert" id="v_hint_sales">소기업 매출 기준을 초과하면 일반 트랙 대신 중대재해예방·탄소중립 별도 트랙을 확인해야 합니다.</div>
           </div>
@@ -1341,8 +1362,8 @@
           <div class="q-group" id="v_q_tax">
             <div class="q-label">세금 체납 또는 휴·폐업 상태</div>
             <div class="btn-grid-2" data-q="tax">
-              <button type="button" class="pick-btn" data-val="ok">없음 (정상 운영 중)</button>
-              <button type="button" class="pick-btn" data-val="fail">체납 또는 휴·폐업</button>
+              <button type="button" class="pick-btn" data-val="ok">없음 (정상 운영)</button>
+              <button type="button" class="pick-btn" data-val="fail">체납 · 휴·폐업</button>
             </div>
             <div class="inline-alert" id="v_hint_tax">국세·지방세 체납 또는 휴·폐업 중에는 지원이 제한됩니다. (분납 승인 시 별도 확인)</div>
           </div>
@@ -1351,7 +1372,7 @@
             <div class="q-label">알아보시는 분야</div>
             <div class="btn-stack" data-q="need">
               <button type="button" class="pick-btn left" data-val="마케팅(홈페이지·홍보영상·디자인)"><span>마케팅</span><span class="sub-txt">홈페이지, 영상, 디자인</span></button>
-              <button type="button" class="pick-btn left" data-val="기술지원(시제품·인증·특허)"><span>기술지원</span><span class="sub-txt">시제품, 규격인증, 시험분석</span></button>
+              <button type="button" class="pick-btn left" data-val="기술지원(시제품·인증·특허)"><span>기술지원</span><span class="sub-txt">시제품, 인증, 시험분석</span></button>
               <button type="button" class="pick-btn left" data-val="컨설팅(경영·기술·ESG)"><span>컨설팅</span><span class="sub-txt">경영, 공정, ESG, 인증</span></button>
             </div>
           </div>
@@ -1404,9 +1425,9 @@
               <p class="lead-sub">연락처를 여러 곳에 뿌리지 않습니다. 아래 순서로 진행됩니다.</p>
 
               <div class="flow-steps">
-                <div class="flow-step"><b>1. 무료 접수</b>입력 조건으로 수행기관 1~2곳 선별</div>
-                <div class="flow-step"><b>2. 상호 먼저 안내</b>문자·카톡으로 기관명 먼저 확인</div>
-                <div class="flow-step"><b>3. 동의 시 연결</b>원하실 때만 견적 상담 진행</div>
+                <div class="flow-step"><b>1. 무료 접수</b>기관 1~2곳 선별</div>
+                <div class="flow-step"><b>2. 상호 안내</b>문자·카톡 먼저</div>
+                <div class="flow-step"><b>3. 동의 연결</b>원할 때만 상담</div>
               </div>
 
               <form id="v_leadForm" novalidate>
@@ -1557,10 +1578,17 @@
       <div class="page-head">
         <h1>폐업 철거비, 지원금과 중고매입 빼고 계산해 보세요</h1>
         <p>계약서 면적만 넣으면 희망리턴패키지 지원 한도(평당 20만, 최대 600만)와 집기 회수금을 뺀 실부담이 바로 나옵니다.</p>
+      
+        <button type="button" class="jump-to-form" onclick="jumpToClosureForm()">비교견적 신청 바로가기 ↓</button>
       </div>
 
       <div class="calc-layout">
         <div class="box" id="c_calcBox">
+          <div class="box-head">
+            <h2 class="box-title">우리 점포 조건</h2>
+            <button type="button" class="reset-mini" id="c_resetBtn">초기화</button>
+          </div>
+
           <div class="q-group">
             <div class="q-head">
               <label class="q-label" for="c_areaNum" id="c_unitLabel">점포 전용면적</label>
@@ -1589,29 +1617,27 @@
           <div class="q-group">
             <div class="q-label">업종 및 철거 범위</div>
             <div class="btn-stack" id="c_typeGroup">
-              <button type="button" class="pick-btn left active" data-val="15,25" data-label="일반 사무실·소매점"><span>사무실 / 소매점</span><span class="sub-txt">바닥, 간단 칸막이</span></button>
-              <button type="button" class="pick-btn left" data-val="25,40" data-label="음식점·카페"><span>음식점 / 카페</span><span class="sub-txt">주방, 덕트, 배수, 타일</span></button>
-              <button type="button" class="pick-btn left" data-val="35,55" data-label="대형 인테리어·미용실·학원"><span>미용실 / 학원 / 대형점포</span><span class="sub-txt">칸막이, 설비 다수</span></button>
+              <button type="button" class="pick-btn left active" data-val="15,25" data-label="일반 사무실·소매점"><span>사무실 · 소매점</span><span class="sub-txt">바닥, 간단 칸막이</span></button>
+              <button type="button" class="pick-btn left" data-val="25,40" data-label="음식점·카페"><span>음식점 · 카페</span><span class="sub-txt">주방, 덕트, 배수</span></button>
+              <button type="button" class="pick-btn left" data-val="35,55" data-label="대형 인테리어·미용실·학원"><span>미용실 · 학원 · 대형</span><span class="sub-txt">칸막이, 설비 다수</span></button>
             </div>
           </div>
 
           <div class="q-group">
             <div class="q-label">희망리턴패키지 점포철거비 자격 확인</div>
-            <p class="q-help">개업 후 60일 이상 운영한 폐업 예정자·기폐업자 모두 대상입니다. (자가·무상임차·단순 이전 제외)</p>
-            <div class="f-grid-2">
-              <div>
-                <div class="q-hint" style="margin-bottom:5px;">임대 형태</div>
-                <div class="btn-grid-2" id="c_leaseGroup">
-                  <button type="button" class="pick-btn active" data-val="ok">유상 월세</button>
-                  <button type="button" class="pick-btn" data-val="no">자가/무상</button>
-                </div>
+            <p class="q-help">월세 임차 점포이며 개업 후 60일 이상 운영한 폐업 예정자·기폐업자가 지원 대상입니다.</p>
+            <div style="margin-bottom:10px;">
+              <div class="q-hint" style="margin-bottom:5px;">임대 형태</div>
+              <div class="btn-grid-2" id="c_leaseGroup">
+                <button type="button" class="pick-btn active" data-val="ok">월세 임차 (유상 계약)</button>
+                <button type="button" class="pick-btn" data-val="no">자가 건물 · 무상 임차</button>
               </div>
-              <div>
-                <div class="q-hint" style="margin-bottom:5px;">운영 기간 및 폐업</div>
-                <div class="btn-grid-2" id="c_periodGroup">
-                  <button type="button" class="pick-btn active" data-val="ok">60일↑ 폐업·예정</button>
-                  <button type="button" class="pick-btn" data-val="no">미만/이전</button>
-                </div>
+            </div>
+            <div>
+              <div class="q-hint" style="margin-bottom:5px;">운영 기간 및 폐업 여부</div>
+              <div class="btn-grid-2" id="c_periodGroup">
+                <button type="button" class="pick-btn active" data-val="ok">60일 이상 운영 (폐업·예정)</button>
+                <button type="button" class="pick-btn" data-val="no">60일 미만 · 단순 이전</button>
               </div>
             </div>
           </div>
@@ -1621,9 +1647,9 @@
             <p class="q-help">철거 전에 팔 수 있는 집기를 먼저 정리하면 폐기물비는 줄고 현금을 회수할 수 있습니다.</p>
             <div class="btn-grid-2" id="c_usedGroup">
               <button type="button" class="pick-btn active" data-val="0,0" data-label="없음">처분할 집기 없음</button>
-              <button type="button" class="pick-btn" data-val="30,100" data-label="사무용 가구·냉난방기">가구, 냉난방기</button>
-              <button type="button" class="pick-btn" data-val="100,350" data-label="업소용 주방·커피머신">주방기기, 커피머신</button>
-              <button type="button" class="pick-btn" data-val="300,700" data-label="고급 장비·다량 설비">연식 좋은 고급 장비</button>
+              <button type="button" class="pick-btn" data-val="30,100" data-label="사무용 가구·냉난방기">가구 · 냉난방기</button>
+              <button type="button" class="pick-btn" data-val="100,350" data-label="업소용 주방·커피머신">주방기기 · 커피머신</button>
+              <button type="button" class="pick-btn" data-val="300,700" data-label="고급 장비·다량 설비">고급 · 다량 설비</button>
             </div>
           </div>
         </div>
@@ -1658,9 +1684,9 @@
               <p class="lead-sub" id="c_formDesc">전자세금계산서·전후 사진 발급이 가능한 지역 정식 제휴팀만 선별해 연결합니다.</p>
 
               <div class="flow-steps">
-                <div class="flow-step"><b>1. 무료 접수</b>지역·업종 맞는 정식팀 1~2곳 확인</div>
-                <div class="flow-step"><b>2. 상호 먼저 안내</b>문자·카톡으로 업체명 먼저 확인</div>
-                <div class="flow-step"><b>3. 동의 시 연결</b>원하실 때만 방문·사진 견적 진행</div>
+                <div class="flow-step"><b>1. 무료 접수</b>정식팀 1~2곳 확인</div>
+                <div class="flow-step"><b>2. 상호 안내</b>문자·카톡 먼저</div>
+                <div class="flow-step"><b>3. 동의 연결</b>원할 때만 견적</div>
               </div>
 
               <form id="c_leadForm" novalidate>
@@ -1957,6 +1983,18 @@
       updateDock();
       checkDockVisibility();
       if (!skipScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToVoucherTarget() {
+      const lead = document.getElementById('v_leadWrap');
+      if (vCalculated && lead && lead.style.display !== 'none') {
+        lead.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        document.getElementById('v_calcBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    function jumpToClosureForm() {
+      document.getElementById('c_leadWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function onDockClick() {
@@ -2393,7 +2431,7 @@
       `;
     }
 
-    function renderVoucherResult(shouldScroll) {
+    function renderVoucherResult(shouldScroll, forceScroll) {
       const card = document.getElementById('v_resultCard');
       const body = document.getElementById('v_resultBody');
       const leadWrap = document.getElementById('v_leadWrap');
@@ -2477,7 +2515,7 @@
         copyBtn.style.display = 'inline-block';
       }
       updateDock();
-      if (shouldScroll && window.innerWidth < 900) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (forceScroll || (shouldScroll && window.innerWidth < 900)) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     document.getElementById('v_calcBtn').addEventListener('click', () => {
@@ -2498,7 +2536,7 @@
         return;
       }
       err.classList.remove('show');
-      renderVoucherResult(true);
+      renderVoucherResult(true, true);
     });
 
     document.getElementById('v_leadForm').addEventListener('submit', async (e) => {
@@ -2797,7 +2835,12 @@
       `;
 
       const warns = [];
-      if (!n.eligible) warns.push('선택하신 조건(자가·무상임차, 60일 미만, 단순 이전)은 희망리턴패키지 철거비 지원에서 제외됩니다.');
+      if (!n.eligible) {
+        const reasons = [];
+        if (cState.lease === 'no') reasons.push('자가 건물·무상 임차');
+        if (cState.period === 'no') reasons.push('60일 미만 운영·단순 이전');
+        warns.push(`선택하신 조건(${reasons.join(', ')})은 희망리턴패키지 점포철거비 지원에서 제외됩니다.`);
+      }
       if (cState.typeVal === '25,40' && n.uMax === 0) {
         warns.push('식당·카페는 냉장고, 냉난방기, 의탁자만 먼저 매입해도 폐기물비가 줄고 현금 회수가 생깁니다.');
       }
@@ -2854,6 +2897,30 @@
       const target = window.innerWidth >= 900 ? document.getElementById('c_calcBox') : document.getElementById('c_resultCard');
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+
+    document.getElementById('c_resetBtn').addEventListener('click', () => {
+      cUnitMode = 'pyeong';
+      document.getElementById('c_segPyeong').classList.add('active');
+      document.getElementById('c_segSqm').classList.remove('active');
+      document.getElementById('c_unitSuffix').textContent = '평';
+      document.getElementById('c_areaNum').value = 15;
+      cState.pyeongExact = 15;
+      cState.sqmExact = 15 * SQM_PER_PYEONG;
+      cState.typeVal = '15,25';
+      cState.typeLabel = '일반 사무실·소매점';
+      cState.lease = 'ok';
+      cState.period = 'ok';
+      cState.usedVal = '0,0';
+      cState.usedLabel = '없음';
+      renderAreaChipLabels();
+      syncPyeongChips();
+      resetPickGroup('c_typeGroup', '15,25');
+      resetPickGroup('c_leaseGroup', 'ok');
+      resetPickGroup('c_periodGroup', 'ok');
+      resetPickGroup('c_usedGroup', '0,0');
+      renderClosureLive();
+      showToast('점포 조건을 기본값(15평)으로 초기화했습니다.');
+    });
 
     renderClosureLive();
 
