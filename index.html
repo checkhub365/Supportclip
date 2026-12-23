@@ -3,6 +3,7 @@
   - Web3Forms 실시간 이메일 알림 연동 완료 (유입코드 ref / 마스킹 번호 / 진단요약 / 동의이력 자동 발송)
   - 문의 이메일: supportclip@gmail.com 반영 완료
   - 개인정보보호법 기준 반영: 전체 동의 + 수집·이용 동의 / 제3자 제공 동의 분리 + 이용약관·개인정보처리방침 전문 팝업(국외 서버 경유 고지 포함)
+  - 무단 iframe 삽입 차단 안전장치(공식 페이지 자동 이동 + sandbox 환경 안내 버튼) 적용
   - 추후 PC에서 구글 시트도 함께 연동하고 싶으면 아래 GOOGLE_SHEET_URL 자리에 /exec 주소만 추가하세요.
 -->
 <!DOCTYPE html>
@@ -11,10 +12,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>지원금클립 | 사업자 정부지원금 1분 자가진단</title>
+  <script>
+    // 무단 iframe 끼워넣기 차단 안전장치 (일반 링크·카톡·네이버 앱 접속에는 영향 없음)
+    (function () {
+      var isFramed = false;
+      try {
+        isFramed = window.self !== window.top;
+      } catch (e) {
+        isFramed = true;
+      }
+      if (isFramed) {
+        try {
+          window.top.location.replace(window.location.href);
+        } catch (err) {
+          document.documentElement.classList.add('iframe-blocked');
+        }
+      }
+    })();
+  </script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; }
     body { margin: 0; background: #f3f5f8; color: #191f28; line-height: 1.55; }
     body.modal-open { overflow: hidden; }
+
+    /* iframe 강제 차단(sandbox) 시 대체 안내 화면 */
+    .iframe-guard { display: none; min-height: 100vh; padding: 24px 16px; align-items: center; justify-content: center; background: #f3f5f8; }
+    .iframe-guard-card { max-width: 420px; width: 100%; background: #fff; border-radius: 16px; padding: 28px 22px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    .iframe-guard-card h2 { font-size: 18px; margin: 0 0 10px; color: #191f28; }
+    .iframe-guard-card p { font-size: 13.5px; color: #5c667a; margin: 0 0 18px; }
+    .iframe-guard-btn { display: inline-block; width: 100%; padding: 14px; border-radius: 12px; background: #1a56db; color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; }
+    html.iframe-blocked body > header,
+    html.iframe-blocked body > main,
+    html.iframe-blocked body > .modal-backdrop { display: none !important; }
+    html.iframe-blocked .iframe-guard { display: flex; }
 
     /* 상단 브랜드 헤더 & 탭 네비게이션 */
     .site-header { background: #ffffff; border-bottom: 1px solid #e5e8eb; position: sticky; top: 0; z-index: 100; }
@@ -135,6 +165,15 @@
   </style>
 </head>
 <body>
+  <!-- 무단 iframe(sandbox) 삽입 시 표시되는 공식 페이지 이동 안내 -->
+  <div class="iframe-guard" id="iframeGuard">
+    <div class="iframe-guard-card">
+      <h2>지원금클립 공식 페이지 안내</h2>
+      <p>안전한 개인정보 보호 및 정확한 계산 결과 확인을 위해 아래 버튼을 눌러 공식 페이지에서 이용해 주세요.</p>
+      <a class="iframe-guard-btn" id="iframeGuardLink" href="https://checkhub365.github.io/Supportclip/" target="_blank" rel="noopener noreferrer">지원금클립 공식 페이지 열기</a>
+    </div>
+  </div>
+
   <!-- 상단 브랜드 & 탭 전환 헤더 -->
   <header class="site-header">
     <div class="header-inner">
@@ -164,7 +203,7 @@
       <div class="card">
         <div class="badge-row">
           <span class="badge badge-v">제조 소기업 전용</span>
-          <span class="badge badge-ver">2026~2027 공고 기준</span>
+          <span class="badge badge-ver">최신 공고 기준</span>
         </div>
         <h1>중소기업 혁신바우처<br>정부지원율·자부담 1분 계산기</h1>
         <p class="sub">최대 5,000만 원 한도 중 우리 회사가 실제로 내야 할 자부담 비율과 예상 현금을 바로 확인해 보세요.</p>
@@ -306,7 +345,7 @@
       <div class="card">
         <div class="badge-row">
           <span class="badge badge-c">희망리턴패키지 최대 600만 원</span>
-          <span class="badge badge-ver">2026~2027 공고 기준</span>
+          <span class="badge badge-ver">최신 공고 기준</span>
         </div>
         <h1>상가·사무실 폐업 원상복구<br>지원금 + 중고매입 실제 부담금 계산기</h1>
         <p class="sub">철거비 지원 한도와 중고 집기 매입 회수금을 빼고, 실제로 내 주머니에서 나갈 비용을 1분 만에 확인하세요.</p>
@@ -486,6 +525,12 @@
     const CONTACT_EMAIL = 'supportclip@gmail.com';
     // (선택) 나중에 PC에서 구글 시트 Apps Script도 함께 연결하고 싶을 때 /exec 주소를 넣으면 동시 전송됩니다.
     const GOOGLE_SHEET_URL = '';
+
+    // iframe 차단 화면이 열렸을 때 현재 파라미터(?tab=, ?ref=)를 유지한 공식 이동 링크 설정
+    const guardLinkEl = document.getElementById('iframeGuardLink');
+    if (guardLinkEl) {
+      guardLinkEl.href = window.location.href;
+    }
 
     // 하단 문의 이메일 자동 반영
     const emailEl = document.getElementById('footerEmailLink');
