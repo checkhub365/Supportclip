@@ -1,9 +1,8 @@
 <!--
-  [지원금클립 통합 사이트 - GitHub Pages 배포용 index.html]
-  1) GitHub 저장소(Supportclip)에 이 파일(index.html)을 업로드하세요.
-  2) 하단 <script> 맨 위 2줄에서 아래 항목만 본인 정보로 바꿔 저장하세요.
-     - WEBHOOK_URL: 구글 Apps Script 웹 앱 주소(/exec)
-     - CONTACT_EMAIL: 하단에 표시할 본인 운영·문의용 이메일
+  [지원금클립 통합 사이트 - GitHub Pages 최종 배포용 index.html]
+  - Web3Forms 실시간 이메일 알림 연동 완료 (유입코드 ref / 마스킹 번호 / 진단요약 자동 발송)
+  - 문의 이메일: supportclip@gmail.com 반영 완료
+  - 추후 PC에서 구글 시트도 연동하고 싶으면 아래 GOOGLE_SHEET_URL 자리에 /exec 주소만 추가하세요.
 -->
 <!DOCTYPE html>
 <html lang="ko">
@@ -374,7 +373,7 @@
       <div class="footer-brand">지원금클립 (SupportClip)</div>
       <div>사업자 정부지원금 자가진단 · 검증 제휴사 비교 연결 플랫폼</div>
       <div class="footer-contact">
-        운영 및 제휴 문의: <a id="footerEmailLink" href="mailto:contact.supportclip@gmail.com">contact.supportclip@gmail.com</a>
+        운영 및 제휴 문의: <a id="footerEmailLink" href="mailto:supportclip@gmail.com">supportclip@gmail.com</a>
       </div>
       <div class="footer-legal">
         본 페이지는 순수 온라인 자가진단 및 공식 제휴사 상담 연결만 지원하며,<br />
@@ -385,9 +384,11 @@
   </main>
 
   <script>
-    // ★ 아래 2줄만 본인 정보로 수정하세요.
-    const WEBHOOK_URL = '여기에_구글_웹앱_URL_붙여넣기';
-    const CONTACT_EMAIL = 'contact.supportclip@gmail.com';
+    // ★ 설정 영역 (세팅 완료)
+    const WEB3FORMS_KEY = '622176c0-0623-47f9-ad75-f4019e5e0392';
+    const CONTACT_EMAIL = 'supportclip@gmail.com';
+    // (선택) 나중에 PC에서 구글 시트 Apps Script도 함께 연결하고 싶을 때 /exec 주소를 넣으면 동시 전송됩니다.
+    const GOOGLE_SHEET_URL = '';
 
     // 하단 문의 이메일 자동 반영
     const emailEl = document.getElementById('footerEmailLink');
@@ -421,16 +422,73 @@
       switchTab('closure');
     }
 
-    // 3) 공통 전송 헬퍼
-    async function sendToSheet(payload) {
-      if (WEBHOOK_URL && !WEBHOOK_URL.includes('여기에_구글')) {
-        await fetch(WEBHOOK_URL, {
+    // 전화번호 마스킹 및 KST 시각 포맷 헬퍼
+    function maskPhone(rawPhone) {
+      const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+      return digits.length >= 8 ? `${digits.slice(0, 3)}-****-${digits.slice(-4)}` : '확인필요';
+    }
+
+    function getKstTimestamp() {
+      return new Intl.DateTimeFormat('ko-KR', {
+        timeZone: 'Asia/Seoul',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit',
+        hour12: false
+      }).format(new Date());
+    }
+
+    function buildDetailSummary(payload) {
+      if (payload.project === '폐업원상복구') {
+        return `평수:${payload.pyeong || '-'}평 / 업종:${payload.typeLabel || '-'} / 지원:${payload.eligible || '-'}(${payload.maxGov || '-'}) / 중고:${payload.usedLabel || '-'} / 기존상담업체:${payload.existingVendor || '미입력'}`;
+      }
+      return `제조:${payload.mfg || '-'} / 매출:${payload.sales || '-'} / 지역:${payload.region || '-'} / 분야:${payload.need || '-'} / 기존상담업체:${payload.existingVendor || '미입력'}`;
+    }
+
+    // 3) 공통 전송 헬퍼 (Web3Forms 실시간 이메일 + 선택적 구글 시트 동시 전송)
+    async function sendLead(payload) {
+      const orgOrArea = payload.company || payload.area || '';
+      const masked = maskPhone(payload.phone);
+      const detailSummary = buildDetailSummary(payload);
+      const kstTime = getKstTimestamp();
+
+      const web3Body = {
+        access_key: WEB3FORMS_KEY,
+        subject: `[${payload.project} 신규DB / ${payload.ref}] ${orgOrArea || payload.name}`,
+        from_name: '지원금클립 알림',
+        '접수일시': kstTime,
+        '유입코드(ref)': payload.ref,
+        '프로젝트': payload.project,
+        '회사/지역': orgOrArea,
+        '담당자(원본)': payload.name,
+        '연락처(원본)': payload.phone,
+        '연락처(마스킹)': masked,
+        '기존상담업체': payload.existingVendor,
+        '세부내용': detailSummary,
+        '제3자제공동의': payload.consent ? '동의함' : '미동의'
+      };
+
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(web3Body)
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || '전송 실패');
+      }
+
+      // 선택적 구글 시트 동시 백업 (URL이 입력된 경우에만 실행, CORS 오류 방지)
+      if (GOOGLE_SHEET_URL) {
+        fetch(GOOGLE_SHEET_URL, {
           method: 'POST',
+          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
-        });
-      } else {
-        console.log('테스트 모드 접수 데이터:', payload);
+        }).catch(() => {});
       }
     }
 
@@ -512,7 +570,7 @@
       };
 
       try {
-        await sendToSheet(payload);
+        await sendLead(payload);
         document.getElementById('v_doneMsg').style.display = 'block';
         e.target.reset();
       } catch (err) {
@@ -584,7 +642,7 @@
       };
 
       try {
-        await sendToSheet(payload);
+        await sendLead(payload);
         document.getElementById('c_doneMsg').style.display = 'block';
         e.target.reset();
       } catch (err) {
