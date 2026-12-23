@@ -150,9 +150,13 @@
       letter-spacing: -0.03em;
     }
     .topbar-meta {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink-3);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-tint);
+      padding: 4px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
     }
 
     /* 탭 스위치 */
@@ -1116,22 +1120,45 @@
       pointer-events: none !important;
     }
 
-    .jump-to-form {
-      display: inline-flex;
+    .topbar-right {
+      display: flex;
       align-items: center;
-      gap: 4px;
-      margin-top: 8px;
-      padding: 6px 11px;
+      gap: 8px;
+    }
+    .header-jump-btn {
       border: 1px solid var(--line-2);
-      border-radius: 7px;
       background: var(--white);
-      color: var(--ink-2);
+      color: var(--ink);
       font-size: 12px;
       font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .jump-to-form:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-tint); }
-    @media (min-width: 900px) { .jump-to-form { display: none; } }
+    .header-jump-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-tint);
+    }
+    .dock-top-btn {
+      border: 1px solid var(--line-2);
+      background: var(--white);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 10px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .dock-top-btn:hover { border-color: var(--ink-2); }
+    .pc-top-btn {
+      display: none;
+    }
+
+    .jump-to-form { display: none !important; }
 
     /* PC 전용 대기 카드 (모바일에서는 숨김) */
     .pc-standby { display: none; }
@@ -1145,20 +1172,51 @@
         scroll-margin-top: 84px;
       }
       .wrap {
-        max-width: 1040px;
+        max-width: 1060px;
         padding: 0 24px;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 20px;
-        height: 64px;
+        gap: 18px;
+        min-height: 64px;
       }
       .topbar-row {
         height: auto;
-        gap: 14px;
+        gap: 12px;
         flex-shrink: 0;
       }
-      .logo { font-size: 18px; }
+      .topbar-meta { font-size: 13px; }
+      .logo { font-size: 18.5px; }
+      .header-jump-btn { display: none; }
+      .pc-top-btn {
+        display: inline-flex;
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 95;
+        border: 1px solid var(--line-2);
+        background: var(--white);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 10px 15px;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(10px);
+        transition: opacity 0.16s ease, transform 0.16s ease;
+      }
+      .pc-top-btn.show {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+      .pc-top-btn:hover {
+        border-color: var(--blue);
+        color: var(--blue);
+      }
       .mode-switch {
         margin-bottom: 0;
         min-width: 430px;
@@ -1257,6 +1315,16 @@
         padding: 22px 20px;
       }
 
+      .q-hint, .q-help, .box-sub, .small-note, .submit-reassure, .agree-link {
+        color: #5b6572;
+      }
+      .ledger-row small { color: #5b6572; }
+      .pc-standby {
+        border: 1px solid var(--line-2);
+        border-top: 3px solid var(--blue);
+      }
+      .pc-standby-foot { color: var(--ink-2); }
+
       footer.foot {
         max-width: 1040px;
         padding: 14px 24px 36px;
@@ -1289,7 +1357,10 @@
     <div class="wrap">
       <div class="topbar-row">
         <a href="javascript:void(0)" class="logo" onclick="switchTab('voucher')">지원금클립</a>
-        <span class="topbar-meta">최신 공고 기준 무료 계산</span>
+        <div class="topbar-right">
+          <span class="topbar-meta">최신 공고 기준 무료 계산</span>
+          <button type="button" class="header-jump-btn" id="headerJumpBtn" onclick="onHeaderJump()">견적 신청 ↓</button>
+        </div>
       </div>
       <nav class="mode-switch" aria-label="계산기 선택">
         <button type="button" class="mode-btn active" id="tabBtnVoucher" onclick="switchTab('voucher')">
@@ -1658,7 +1729,7 @@
           <!-- 폐업 실시간 계산 결과 + 신청 폼 -->
           <div class="receipt" id="c_resultCard">
             <div class="receipt-top">
-              <span class="receipt-tag" id="c_receiptTag">15평 계산 결과 (공급가액 추정)</span>
+              <span class="receipt-tag" id="c_receiptTag">15평 예시 기준 · 아래에서 조건 선택</span>
               <button type="button" class="receipt-copy" id="c_copyBtn">결과 복사</button>
             </div>
 
@@ -1863,9 +1934,14 @@
         <strong>무료 비교견적 확인</strong>
         <span>연결 전 업체명 먼저 안내</span>
       </div>
-      <button type="button" class="dock-btn" id="dockBtn" onclick="onDockClick()">견적 받기</button>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button type="button" class="dock-top-btn" onclick="scrollToTop()">↑ 위로</button>
+        <button type="button" class="dock-btn" id="dockBtn" onclick="onDockClick()">견적 받기</button>
+      </div>
     </div>
   </div>
+
+  <button type="button" class="pc-top-btn" id="pcTopBtn" onclick="scrollToTop()">↑ 맨 위로</button>
 
   <!-- 토스트 알림 -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2027,8 +2103,37 @@
       }
     }
 
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function onHeaderJump() {
+      if (activeTab === 'closure') {
+        document.getElementById('c_leadWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        const lead = document.getElementById('v_leadWrap');
+        if (vCalculated && lead && lead.style.display !== 'none') {
+          lead.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          document.getElementById('v_calcBox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+    }
+    function updateHeaderJumpLabel() {
+      const btn = document.getElementById('headerJumpBtn');
+      if (!btn) return;
+      if (activeTab === 'closure') {
+        btn.textContent = '견적 신청 ↓';
+      } else {
+        const lead = document.getElementById('v_leadWrap');
+        btn.textContent = (vCalculated && lead && lead.style.display !== 'none') ? '견적 신청 ↓' : '조건 입력 ↓';
+      }
+    }
     function checkDockVisibility() {
+      updateHeaderJumpLabel();
       const dock = document.getElementById('stickyDock');
+      const pcTop = document.getElementById('pcTopBtn');
+      const scrolled = window.scrollY > 360;
+      if (pcTop) pcTop.classList.toggle('show', window.innerWidth >= 900 && scrolled);
       if (!dock) return;
       if (window.innerWidth >= 900) {
         dock.classList.remove('show');
