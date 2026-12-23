@@ -1,0 +1,599 @@
+<!--
+  [지원금클립 통합 사이트 - GitHub Pages 배포용 index.html]
+  1) GitHub 저장소(Supportclip)에 이 파일(index.html)을 업로드하세요.
+  2) 하단 <script> 맨 위 2줄에서 아래 항목만 본인 정보로 바꿔 저장하세요.
+     - WEBHOOK_URL: 구글 Apps Script 웹 앱 주소(/exec)
+     - CONTACT_EMAIL: 하단에 표시할 본인 운영·문의용 이메일
+-->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>지원금클립 | 사업자 정부지원금 1분 자가진단</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; }
+    body { margin: 0; background: #f3f5f8; color: #191f28; line-height: 1.55; }
+
+    /* 상단 브랜드 헤더 & 탭 네비게이션 */
+    .site-header { background: #ffffff; border-bottom: 1px solid #e5e8eb; position: sticky; top: 0; z-index: 100; }
+    .header-inner { max-width: 560px; margin: 0 auto; padding: 14px 16px 0; }
+    .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .brand-logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: #191f28; }
+    .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #1a56db, #3730a3); color: #fff; font-weight: 800; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.5px; }
+    .brand-sub { font-size: 11px; color: #1a56db; font-weight: 700; background: #eef4ff; border: 1px solid #d4e3ff; padding: 3px 9px; border-radius: 12px; }
+
+    .tab-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .tab-btn { border: none; background: transparent; padding: 11px 6px 12px; font-size: 14px; font-weight: 700; color: #6b7684; cursor: pointer; border-bottom: 2.5px solid transparent; transition: 0.15s; text-align: center; }
+    .tab-btn:hover { color: #191f28; }
+    .tab-btn.active-voucher { color: #1a56db; border-bottom-color: #1a56db; }
+    .tab-btn.active-closure { color: #3730a3; border-bottom-color: #3730a3; }
+    .tab-sub { display: block; font-size: 11px; font-weight: 500; margin-top: 2px; opacity: 0.85; }
+
+    /* 본문 컨테이너 */
+    .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 56px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 16px; }
+
+    /* 최신 기준 배지 & 신뢰 포인트 */
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+    .badge-v { background: #e8f0fe; color: #1a56db; }
+    .badge-c { background: #eef2ff; color: #3730a3; }
+    .badge-ver { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+
+    .trust-strip { display: flex; flex-wrap: wrap; gap: 10px; background: #f8fafc; border: 1px solid #e5e8eb; border-radius: 10px; padding: 10px 12px; font-size: 12px; color: #4e5968; margin-bottom: 18px; }
+    .trust-strip span { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+
+    h1 { font-size: 21px; margin: 0 0 8px; letter-spacing: -0.5px; line-height: 1.35; }
+    .sub { font-size: 14px; color: #5c667a; margin: 0 0 14px; }
+    .q-title, label.field { display: block; font-size: 14px; font-weight: 700; margin: 18px 0 8px; color: #191f28; }
+
+    .opt-grid { display: grid; gap: 8px; }
+    .opt-btn { width: 100%; text-align: left; padding: 13px 14px; border: 1.5px solid #dde2ec; border-radius: 10px; background: #fff; font-size: 14px; cursor: pointer; transition: 0.15s; color: #191f28; }
+    .opt-btn:hover { border-color: #1a56db; }
+    .opt-btn.active { border-color: #1a56db; background: #eff5ff; font-weight: 700; color: #1a56db; }
+
+    input[type="number"], input[type="text"], input[type="tel"], select {
+      width: 100%; padding: 12px; border: 1.5px solid #d7dde5; border-radius: 10px; font-size: 14px; background: #fff; color: #191f28;
+    }
+
+    .cta-btn { width: 100%; padding: 15px; border: none; border-radius: 12px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 22px; transition: 0.15s; }
+    .cta-v { background: #1a56db; }
+    .cta-v:disabled { background: #9db7ea; cursor: not-allowed; }
+    .cta-c { background: #3730a3; }
+    .cta-c:disabled { background: #a5b4fc; cursor: not-allowed; }
+
+    .result-v { display: none; border: 2px solid #1a56db; background: #f8fbff; }
+    .result-c { display: none; border: 2px solid #3730a3; background: #fafbff; }
+    .big-num { font-size: 25px; font-weight: 800; color: #1a56db; margin: 6px 0; }
+    .warn-box { background: #fff4f2; border: 1px solid #fecaca; color: #b91c1c; padding: 14px; border-radius: 10px; font-size: 14px; margin-top: 12px; }
+    .warn-orange { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; border-radius: 10px; padding: 13px; font-size: 13px; margin-top: 12px; }
+    .info-box { background: #ffffff; border: 1px solid #dbe4f0; border-radius: 10px; padding: 14px; font-size: 13px; color: #334155; margin-top: 10px; }
+
+    .row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+    .net-box { background: #eef2ff; border-radius: 12px; padding: 16px; margin: 14px 0; text-align: center; }
+    .net-num { font-size: 25px; font-weight: 800; color: #3730a3; margin-top: 4px; }
+
+    .form-divider { margin-top: 20px; border-top: 1px solid #dbe4f0; padding-top: 18px; }
+    .consent-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 12px; color: #475569; margin-top: 14px; }
+    .consent-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .done-msg { display: none; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 16px; border-radius: 12px; font-size: 14px; font-weight: 600; margin-top: 16px; text-align: center; }
+
+    /* 자주 묻는 질문 (FAQ) 아코디언 */
+    .faq-title { font-size: 15px; font-weight: 800; margin: 0 0 12px; color: #191f28; }
+    .faq-item { border-top: 1px solid #eceff3; padding: 12px 0; }
+    .faq-item:last-child { padding-bottom: 0; }
+    .faq-item summary { list-style: none; cursor: pointer; font-size: 14px; font-weight: 700; color: #333d4b; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; font-size: 18px; font-weight: 500; color: #8b95a1; flex-shrink: 0; }
+    .faq-item[open] summary::after { content: "−"; color: #1a56db; }
+    .faq-ans { margin: 8px 0 0; font-size: 13px; color: #4e5968; line-height: 1.6; }
+
+    /* 하단 운영 정보 & 문의 푸터 */
+    .site-footer { background: #ffffff; border: 1px solid #e5e8eb; border-radius: 14px; padding: 18px 16px; text-align: center; font-size: 12px; color: #6b7684; margin-top: 20px; line-height: 1.65; }
+    .footer-brand { font-size: 13px; font-weight: 800; color: #333d4b; margin-bottom: 4px; }
+    .footer-contact { margin: 8px 0 10px; font-size: 12px; color: #333d4b; }
+    .footer-contact a { color: #1a56db; font-weight: 700; text-decoration: none; }
+    .footer-contact a:hover { text-decoration: underline; }
+    .footer-legal { font-size: 11px; color: #8b95a1; margin-top: 8px; padding-top: 10px; border-top: 1px solid #f0f2f5; }
+  </style>
+</head>
+<body>
+  <!-- 상단 브랜드 & 탭 전환 헤더 -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <a href="javascript:void(0)" class="brand-logo" onclick="switchTab('voucher')">
+          <span class="brand-mark">지</span>
+          <span class="brand-name">지원금클립</span>
+        </a>
+        <span class="brand-sub">최신 공고 기준 반영</span>
+      </div>
+      <nav class="tab-nav" aria-label="진단 메뉴">
+        <button type="button" class="tab-btn active-voucher" id="tabBtnVoucher" onclick="switchTab('voucher')">
+          중소기업 혁신바우처
+          <span class="tab-sub">최대 5,000만 원 지원</span>
+        </button>
+        <button type="button" class="tab-btn" id="tabBtnClosure" onclick="switchTab('closure')">
+          폐업 원상복구·철거비
+          <span class="tab-sub">최대 600만 원 + 중고매입</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ==================== 탭 1: 중소기업 혁신바우처 ==================== -->
+    <section id="panelVoucher" class="panel active">
+      <div class="card">
+        <div class="badge-row">
+          <span class="badge badge-v">제조 소기업 전용</span>
+          <span class="badge badge-ver">2026~2027 공고 기준</span>
+        </div>
+        <h1>중소기업 혁신바우처<br>정부지원율·자부담 1분 계산기</h1>
+        <p class="sub">최대 5,000만 원 한도 중 우리 회사가 실제로 내야 할 자부담 비율과 예상 현금을 바로 확인해 보세요.</p>
+
+        <div class="trust-strip">
+          <span>✓ 전액 무료 진단</span>
+          <span>✓ 무작위 영업 전화 없음</span>
+          <span>✓ 공식 수행기관만 연결</span>
+        </div>
+
+        <div class="q-title">1. 사업자등록증상 주 업종이 제조업입니까?</div>
+        <div class="opt-grid" data-q="mfg">
+          <button type="button" class="opt-btn" data-val="yes">예, 제조업(또는 제조 관련 업종)입니다</button>
+          <button type="button" class="opt-btn" data-val="no">아니오, 비제조(유통·서비스·소상공인)입니다</button>
+        </div>
+
+        <div class="q-title">2. 최근 3년 평균 매출액 구간은 어디인가요?</div>
+        <div class="opt-grid" data-q="sales">
+          <button type="button" class="opt-btn" data-val="3">3억 원 이하 (예상 지원 85%)</button>
+          <button type="button" class="opt-btn" data-val="10">3억 원 초과 ~ 10억 원 이하 (예상 지원 75%)</button>
+          <button type="button" class="opt-btn" data-val="50">10억 원 초과 ~ 50억 원 이하 (예상 지원 65%)</button>
+          <button type="button" class="opt-btn" data-val="140">50억 원 초과 ~ 140억 원 이하 (예상 지원 45%)</button>
+          <button type="button" class="opt-btn" data-val="over">140억 원 초과 (중기업 이상)</button>
+        </div>
+
+        <div class="q-title">3. 사업장 소재지는 어디인가요?</div>
+        <div class="opt-grid" data-q="region">
+          <button type="button" class="opt-btn" data-val="수도권">수도권 (서울·경기·인천)</button>
+          <button type="button" class="opt-btn" data-val="비수도권 일반">비수도권 일반 지역</button>
+          <button type="button" class="opt-btn" data-val="비수도권 인구감소지역">비수도권 인구감소·우대 지역 (추가 우대 가능)</button>
+        </div>
+
+        <div class="q-title">4. 현재 국세·지방세 체납 또는 휴·폐업 상태인가요?</div>
+        <div class="opt-grid" data-q="tax">
+          <button type="button" class="opt-btn" data-val="ok">아니오, 정상 운영 중입니다</button>
+          <button type="button" class="opt-btn" data-val="fail">예, 체납 또는 휴·폐업 상태입니다</button>
+        </div>
+
+        <div class="q-title">5. 가장 필요한 지원 분야는 무엇인가요?</div>
+        <div class="opt-grid" data-q="need">
+          <button type="button" class="opt-btn" data-val="마케팅(홈페이지·홍보영상·디자인)">마케팅 (홈페이지·홍보영상·브랜딩)</button>
+          <button type="button" class="opt-btn" data-val="기술지원(시제품·인증·특허)">기술지원 (시제품 제작·규격인증·시험분석)</button>
+          <button type="button" class="opt-btn" data-val="컨설팅(경영·기술·ESG)">컨설팅 (경영·생산공정·ESG·인증)</button>
+        </div>
+
+        <button type="button" class="cta-btn cta-v" id="v_calcBtn">예상 지원율·자부담 확인하기</button>
+      </div>
+
+      <div class="card result-v" id="v_resultCard">
+        <div class="badge-row">
+          <span class="badge badge-v">자가진단 결과</span>
+        </div>
+        <div id="v_resultSummary"></div>
+
+        <div id="v_leadFormArea" class="form-divider" style="display:none;">
+          <div style="font-size:15px; font-weight:700; margin-bottom:6px;">공식 수행기관 무료 견적·도입 상담 연결</div>
+          <div style="font-size:13px; color:#5c667a;">선택하신 분야의 검증된 공식 수행기관 1~2곳에서 적정 견적과 지원 범위를 무료로 안내해 드립니다.</div>
+
+          <form id="v_leadForm">
+            <label class="field" for="v_company">회사명</label>
+            <input type="text" id="v_company" required placeholder="예: 주식회사 대한정밀" />
+
+            <label class="field" for="v_name">담당자 성함 / 직급</label>
+            <input type="text" id="v_name" required placeholder="예: 홍길동 대표" />
+
+            <label class="field" for="v_phone">연락처</label>
+            <input type="tel" id="v_phone" required placeholder="010-0000-0000" />
+
+            <label class="field" for="v_existingVendor">현재 상담·진행 중인 특정 바우처 수행기관이 있으신가요?</label>
+            <select id="v_existingVendor">
+              <option value="없음(신규연결)">아니오, 정해진 수행기관 없이 새로 추천받고 싶습니다</option>
+              <option value="타사비교희망">예, 다른 곳과 상담해 봤으나 추가 비교를 원합니다</option>
+            </select>
+
+            <div class="consent-box">
+              <strong>[필수] 개인정보 제3자 제공 동의</strong><br />
+              • 제공받는 자: 지원금클립 연계 중소기업 혁신바우처 공식 수행기관 (연결 시 상호 사전 안내)<br />
+              • 제공 목적: 바우처 지원 가능 여부 안내 및 선택 분야 맞춤 견적·도입 상담<br />
+              • 제공 항목: 회사명, 담당자 성함, 연락처, 자가진단 입력 항목(업종·매출구간·지역·희망분야·기존상담여부)<br />
+              • 보유 및 이용 기간: 상담 종료 후 6개월 또는 목적 달성 시 지체 없이 파기<br />
+              • 동의 거부권: 동의를 거부할 수 있으나, 거부 시 공식 수행기관 맞춤 견적 연결이 제한됩니다.
+            </div>
+            <label class="consent-check">
+              <input type="checkbox" id="v_consent" required />
+              <span>위 개인정보 제3자 제공 내용에 동의합니다. (필수)</span>
+            </label>
+
+            <button type="submit" class="cta-btn cta-v" id="v_submitBtn">공식 수행기관 무료 견적 연결 신청</button>
+          </form>
+
+          <div class="done-msg" id="v_doneMsg">
+            상담 연결 신청이 정상 접수되었습니다.<br />확인 후 조건에 맞는 공식 수행기관에서 연락드릴 예정입니다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 혁신바우처 FAQ 3개 -->
+      <div class="card">
+        <div class="faq-title">자주 묻는 질문 (혁신바우처)</div>
+        <details class="faq-item">
+          <summary>Q. 자가진단이나 수행기관 연결에 비용이 드나요?</summary>
+          <p class="faq-ans">아니요. 지원율 계산과 조건에 맞는 공식 수행기관 1~2곳 비교 연결은 전액 무료이며, 별도 중개 수수료를 요구하지 않습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Q. 부가세(VAT)도 정부지원금으로 처리되나요?</summary>
+          <p class="faq-ans">아니요. 정부지원금은 공급가액 기준으로 산정됩니다. 부가세 10%는 기업이 먼저 부담한 뒤 추후 부가세 신고 시 매입세액으로 환급받는 구조입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Q. 사업계획서 대필이나 정부 사이트 대리 접수도 해주나요?</summary>
+          <p class="faq-ans">아니요. 행정사법 등 관련 법령 준수를 위해 사업계획서 대필 및 관공서 대리 접수는 일절 진행하지 않으며, 공식 수행기관과의 견적·도입 상담 연결만 지원합니다.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 2: 폐업 원상복구 + 중고매입 ==================== -->
+    <section id="panelClosure" class="panel">
+      <div class="card">
+        <div class="badge-row">
+          <span class="badge badge-c">희망리턴패키지 최대 600만 원</span>
+          <span class="badge badge-ver">2026~2027 공고 기준</span>
+        </div>
+        <h1>상가·사무실 폐업 원상복구<br>지원금 + 중고매입 실제 부담금 계산기</h1>
+        <p class="sub">철거비 지원 한도와 중고 집기 매입 회수금을 빼고, 실제로 내 주머니에서 나갈 비용을 1분 만에 확인하세요.</p>
+
+        <div class="trust-strip">
+          <span>✓ 전액 무료 계산</span>
+          <span>✓ 정식 사업자 철거팀</span>
+          <span>✓ 지원금 정산 서류 발급</span>
+        </div>
+
+        <label class="field" for="c_pyeong">1. 점포 전용면적 (평 기준 입력, 예: 15)</label>
+        <input type="number" id="c_pyeong" min="1" max="300" value="15" placeholder="전용면적 평수 입력" />
+
+        <label class="field" for="c_type">2. 업종 및 원상복구 철거 난이도</label>
+        <select id="c_type">
+          <option value="15,25" data-label="일반 사무실·소매점">일반 사무실 · 소매점 (바닥·간단 칸막이)</option>
+          <option value="25,40" data-label="음식점·카페">음식점 · 카페 (주방·배수·덕트·타일 철거)</option>
+          <option value="35,55" data-label="대형 인테리어·미용실·학원">대형 인테리어 · 미용실 · 학원 (다수 칸막이·설비)</option>
+        </select>
+
+        <label class="field" for="c_lease">3. 임대 형태 (점포철거비 지원 자격)</label>
+        <select id="c_lease">
+          <option value="ok">유상 임대차 계약 (월세·임대차계약서 보유)</option>
+          <option value="no">자가 건물 또는 무상 임차 (지원 제외)</option>
+        </select>
+
+        <label class="field" for="c_period">4. 사업 운영 기간 및 폐업 형태</label>
+        <select id="c_period">
+          <option value="ok">60일 이상 운영 + 완전 폐업 예정(또는 기폐업)</option>
+          <option value="no">60일 미만 운영 또는 사업장 단순 이전 (지원 제외)</option>
+        </select>
+
+        <label class="field" for="c_used">5. 처분 가능한 중고 집기·장비 (철거와 동시 매입)</label>
+        <select id="c_used">
+          <option value="0,0" data-label="없음">처분할 중고 집기 없음</option>
+          <option value="30,100" data-label="사무용 가구·냉난방기">사무용 가구 · 냉난방기 · 기본 집기</option>
+          <option value="100,350" data-label="업소용 주방·커피머신">업소용 주방기기 · 대형 냉장고 · 커피머신 등</option>
+          <option value="300,700" data-label="고급 장비·다량 설비">연식 좋은 고급 장비 · 다량 설비 보유</option>
+        </select>
+
+        <button type="button" class="cta-btn cta-c" id="c_calcBtn">지원금 &amp; 실제 부담금 계산하기</button>
+      </div>
+
+      <div class="card result-c" id="c_resultCard">
+        <div class="badge-row">
+          <span class="badge badge-c">계산 결과 (공급가액 추정치)</span>
+        </div>
+        <div class="row"><span>예상 원상복구 철거비</span><strong id="c_demoCost"></strong></div>
+        <div class="row"><span>희망리턴패키지 예상 지원 한도</span><strong id="c_govSupport" style="color:#15803d;"></strong></div>
+        <div class="row"><span>중고 집기 매입 예상 회수금</span><strong id="c_usedBack" style="color:#15803d;"></strong></div>
+
+        <div class="net-box">
+          <div style="font-size:13px;color:#4338ca;">지원금·중고매입 반영 후 예상 실질 부담금</div>
+          <div class="net-num" id="c_netCost"></div>
+          <div style="font-size:12px;color:#64748b;margin-top:4px;">※ 부가세 별도, 철거비는 선지출 후 증빙 심사 거쳐 계좌 지급</div>
+        </div>
+
+        <div class="warn-orange" id="c_warnBox"></div>
+
+        <div class="form-divider">
+          <div style="font-size:15px; font-weight:700; margin-bottom:6px;">원상복구 철거 + 중고 집기 매입 원스톱 무료 비교견적</div>
+          <div style="font-size:13px; color:#5b6472;">지원금 정산 서류(전자세금계산서·전후 사진) 발급이 가능한 정식 철거·중고매입 제휴팀을 한 번에 연결해 드립니다.</div>
+
+          <form id="c_leadForm">
+            <label class="field" for="c_area">점포 지역 (시·구)</label>
+            <input type="text" id="c_area" required placeholder="예: 서울 마포구 / 경기 수원시" />
+
+            <label class="field" for="c_name">성함</label>
+            <input type="text" id="c_name" required placeholder="홍길동" />
+
+            <label class="field" for="c_phone">연락처</label>
+            <input type="tel" id="c_phone" required placeholder="010-0000-0000" />
+
+            <label class="field" for="c_existingVendor">현재 계약·견적 상담 중인 특정 철거/중고매입 업체가 있으신가요?</label>
+            <select id="c_existingVendor">
+              <option value="없음(신규연결)">아니오, 아직 정해진 업체 없이 새로 알아보는 중입니다</option>
+              <option value="타사비교희망">예, 타사 견적은 받아봤고 추가 비교를 원합니다</option>
+            </select>
+
+            <div class="consent-box">
+              <strong>[필수] 개인정보 제3자 제공 동의</strong><br />
+              • 제공받는 자: 지원금클립 지역별 제휴 사업자등록 철거업체 및 중고집기 매입업체 (연결 시 상호 사전 안내)<br />
+              • 제공 목적: 폐업 원상복구 철거 및 중고 집기 매입 원스톱 방문 견적 상담<br />
+              • 제공 항목: 성함, 연락처, 점포 지역, 면적·업종·집기 상태·기존상담여부 입력 정보<br />
+              • 보유 기간: 상담 완료 후 6개월 또는 목적 달성 시 파기 / 거부 시 비교견적 연결 제한
+            </div>
+            <label class="consent-check">
+              <input type="checkbox" id="c_consent" required />
+              <span>위 개인정보 제3자 제공 내용에 동의합니다. (필수)</span>
+            </label>
+
+            <button type="submit" class="cta-btn cta-c" id="c_submitBtn">원스톱 철거+중고매입 무료 견적 신청</button>
+          </form>
+
+          <div class="done-msg" id="c_doneMsg">
+            원스톱 철거·중고매입 무료 견적 신청이 접수되었습니다.<br />확인 후 지역 담당 정식 제휴팀에서 연락드릴 예정입니다.
+          </div>
+        </div>
+      </div>
+
+      <!-- 폐업 원상복구 FAQ 3개 -->
+      <div class="card">
+        <div class="faq-title">자주 묻는 질문 (폐업 원상복구)</div>
+        <details class="faq-item">
+          <summary>Q. 철거비는 지원금이 먼저 나오나요, 선지출 후 환급인가요?</summary>
+          <p class="faq-ans">희망리턴패키지 점포철거비는 사업주가 정식 철거업체에 비용을 먼저 결제한 뒤, 전자세금계산서·이체확인증·철거 전후 사진 등을 제출해 심사 후 계좌로 지급받는 구조입니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Q. 직접(셀프) 철거나 미등록 개인 업자에게 맡겨도 지원되나요?</summary>
+          <p class="faq-ans">아니요. 국세청에 사업자 등록된 전문 철거업체를 통해 시공하고 전자세금계산서를 발급받아야만 지원금 정산이 인정됩니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Q. 중고 집기 매입과 철거를 함께 신청하면 무엇이 유리한가요?</summary>
+          <p class="faq-ans">철거 전 매입 가능한 주방기기·냉난방기·가구 등을 먼저 정리하면 폐기물 처리비는 줄고 현금 회수금은 늘어나 실제 본인 부담금을 크게 낮출 수 있습니다.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-brand">지원금클립 (SupportClip)</div>
+      <div>사업자 정부지원금 자가진단 · 검증 제휴사 비교 연결 플랫폼</div>
+      <div class="footer-contact">
+        운영 및 제휴 문의: <a id="footerEmailLink" href="mailto:contact.supportclip@gmail.com">contact.supportclip@gmail.com</a>
+      </div>
+      <div class="footer-legal">
+        본 페이지는 순수 온라인 자가진단 및 공식 제휴사 상담 연결만 지원하며,<br />
+        행정사법 등 관련 법령 준수를 위해 사업계획서·지원금 신청서 대필 및 관공서 대리 접수는 일절 진행하지 않습니다.<br />
+        계산 결과는 공고 기준 추정치이며 최종 지원 여부는 주관기관 심사 및 현장 실사 결과에 따라 확정됩니다.
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // ★ 아래 2줄만 본인 정보로 수정하세요.
+    const WEBHOOK_URL = '여기에_구글_웹앱_URL_붙여넣기';
+    const CONTACT_EMAIL = 'contact.supportclip@gmail.com';
+
+    // 하단 문의 이메일 자동 반영
+    const emailEl = document.getElementById('footerEmailLink');
+    if (emailEl && CONTACT_EMAIL) {
+      emailEl.textContent = CONTACT_EMAIL;
+      emailEl.href = 'mailto:' + CONTACT_EMAIL;
+    }
+
+    // 1) URL 파라미터(?ref=blogger01, ?tab=closure) 자동 인식 및 유지
+    const urlParams = new URLSearchParams(window.location.search);
+    const refFromUrl = urlParams.get('ref');
+    if (refFromUrl) {
+      try { localStorage.setItem('partner_ref', refFromUrl); } catch (e) {}
+    }
+    let savedRef = 'direct';
+    try { savedRef = localStorage.getItem('partner_ref') || 'direct'; } catch (e) {}
+    const currentRef = refFromUrl || savedRef;
+
+    // 2) 상단 탭 전환 함수 (?ref= 유지됨)
+    function switchTab(tabName) {
+      const isClosure = tabName === 'closure';
+      document.getElementById('panelVoucher').classList.toggle('active', !isClosure);
+      document.getElementById('panelClosure').classList.toggle('active', isClosure);
+      document.getElementById('tabBtnVoucher').className = 'tab-btn' + (!isClosure ? ' active-voucher' : '');
+      document.getElementById('tabBtnClosure').className = 'tab-btn' + (isClosure ? ' active-closure' : '');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 접속 시 ?tab=closure 파라미터가 있으면 폐업 탭 바로 열기
+    if (urlParams.get('tab') === 'closure') {
+      switchTab('closure');
+    }
+
+    // 3) 공통 전송 헬퍼
+    async function sendToSheet(payload) {
+      if (WEBHOOK_URL && !WEBHOOK_URL.includes('여기에_구글')) {
+        await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+      } else {
+        console.log('테스트 모드 접수 데이터:', payload);
+      }
+    }
+
+    /* ==================== 탭 1: 혁신바우처 로직 ==================== */
+    const vState = { mfg: null, sales: null, region: null, tax: null, need: null };
+    document.querySelectorAll('#panelVoucher .opt-grid').forEach(grid => {
+      const key = grid.dataset.q;
+      grid.querySelectorAll('.opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          grid.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          vState[key] = btn.dataset.val;
+        });
+      });
+    });
+
+    document.getElementById('v_calcBtn').addEventListener('click', () => {
+      if (Object.values(vState).some(v => v === null)) {
+        alert('5개 항목을 모두 선택해 주세요.');
+        return;
+      }
+      const card = document.getElementById('v_resultCard');
+      const summary = document.getElementById('v_resultSummary');
+      const formArea = document.getElementById('v_leadFormArea');
+      document.getElementById('v_doneMsg').style.display = 'none';
+      card.style.display = 'block';
+
+      if (vState.tax === 'fail') {
+        summary.innerHTML = '<div class="warn-box"><strong>일반 혁신바우처 신청 제한 가능성 높음</strong><br>국세·지방세 체납 또는 휴·폐업 상태는 원칙적으로 지원이 제한됩니다. 체납 정리(분납 승인 포함) 후 재확인이 필요합니다.</div>';
+        formArea.style.display = 'none';
+      } else if (vState.mfg === 'no') {
+        summary.innerHTML = '<div class="warn-box"><strong>일반 제조 혁신바우처 대상 외</strong><br>비제조 업종은 일반 혁신바우처 대신 <strong>소상공인 스마트상점</strong> 또는 <strong>수출·데이터바우처</strong> 트랙 확인이 필요합니다.</div>';
+        formArea.style.display = 'none';
+      } else if (vState.sales === 'over') {
+        summary.innerHTML = '<div class="warn-box"><strong>소기업 매출 기준 초과 가능성</strong><br>일반 트랙은 소기업(업종별 평균 매출 기준) 대상입니다. 중기업 해당 시 <strong>중대재해예방·탄소중립 바우처</strong> 별도 트랙을 확인하세요.</div>';
+        formArea.style.display = 'none';
+      } else {
+        const baseMap = { '3': 85, '10': 75, '50': 65, '140': 45 };
+        const rate = baseMap[vState.sales];
+        const selfRate = 100 - rate;
+        const sampleProject = 3000;
+        const govAmt = Math.round(sampleProject * rate / 100);
+        const selfAmt = sampleProject - govAmt;
+        const vatAmt = Math.round(sampleProject * 0.1);
+        const bonusNote = vState.region === '비수도권 인구감소지역'
+          ? '<br>• <strong>지역 우대:</strong> 인구감소지역은 당해 공고에 따라 지원율 추가 가산 가능'
+          : '';
+
+        summary.innerHTML = `
+          <div style="font-size:14px;color:#475569;">예상 정부지원 비율 (최대 5,000만 원 한도)</div>
+          <div class="big-num">정부지원 약 ${rate}% / 자부담 ${selfRate}%</div>
+          <div class="info-box">
+            • <strong>희망 분야:</strong> ${vState.need}${bonusNote}<br>
+            • <strong>예시(3,000만 원 사업 진행 시):</strong> 정부지원 <strong>${govAmt.toLocaleString()}만 원</strong> + 자부담 <strong>${selfAmt.toLocaleString()}만 원</strong> (+ 부가세 ${vatAmt.toLocaleString()}만 원 별도, 추후 환급 대상)<br>
+            <span style="color:#64748b;font-size:12px;">※ 직전 공고 기준 추정치이며 당해 연도 통합 공고 및 업종별 소기업 기준에 따라 확정됩니다.</span>
+          </div>
+        `;
+        formArea.style.display = 'block';
+      }
+      card.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('v_leadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('v_submitBtn');
+      btn.disabled = true;
+      btn.textContent = '접수 중입니다...';
+
+      const payload = {
+        project: '혁신바우처',
+        ...vState,
+        company: document.getElementById('v_company').value.trim(),
+        name: document.getElementById('v_name').value.trim(),
+        phone: document.getElementById('v_phone').value.trim(),
+        existingVendor: document.getElementById('v_existingVendor').value,
+        consent: document.getElementById('v_consent').checked,
+        ref: currentRef,
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        await sendToSheet(payload);
+        document.getElementById('v_doneMsg').style.display = 'block';
+        e.target.reset();
+      } catch (err) {
+        alert('일시적인 전송 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '공식 수행기관 무료 견적 연결 신청';
+      }
+    });
+
+    /* ==================== 탭 2: 폐업 원상복구 로직 ==================== */
+    let cSnapshot = {};
+
+    document.getElementById('c_calcBtn').addEventListener('click', () => {
+      const pyeong = Math.max(1, Number(document.getElementById('c_pyeong').value || 10));
+      const typeEl = document.getElementById('c_type');
+      const usedEl = document.getElementById('c_used');
+      const [cMin, cMax] = typeEl.value.split(',').map(Number);
+      const [uMin, uMax] = usedEl.value.split(',').map(Number);
+      const eligible = document.getElementById('c_lease').value === 'ok' && document.getElementById('c_period').value === 'ok';
+
+      const demoMin = pyeong * cMin;
+      const demoMax = pyeong * cMax;
+      const maxGov = eligible ? Math.min(pyeong * 20, 600) : 0;
+      const netMin = Math.max(0, demoMin - maxGov - uMax);
+      const netMax = Math.max(0, demoMax - maxGov - uMin);
+
+      cSnapshot = {
+        pyeong,
+        typeLabel: typeEl.options[typeEl.selectedIndex].dataset.label,
+        usedLabel: usedEl.options[usedEl.selectedIndex].dataset.label,
+        eligible: eligible ? '지원가능' : '지원제외',
+        maxGov: maxGov + '만원'
+      };
+
+      document.getElementById('c_demoCost').textContent = `${demoMin.toLocaleString()}만 ~ ${demoMax.toLocaleString()}만 원`;
+      document.getElementById('c_govSupport').textContent = eligible ? `최대 -${maxGov.toLocaleString()}만 원` : '0원 (지원 대상 제외)';
+      document.getElementById('c_usedBack').textContent = uMax > 0 ? `-${uMin.toLocaleString()}만 ~ -${uMax.toLocaleString()}만 원` : '0원';
+      document.getElementById('c_netCost').textContent = `${netMin.toLocaleString()}만 ~ ${netMax.toLocaleString()}만 원`;
+
+      const warns = [];
+      if (!eligible) warns.push('선택하신 조건(자가·무상임차, 60일 미만, 단순 이전 등)은 희망리턴패키지 점포철거비 지원 대상에서 제외됩니다.');
+      warns.push('반드시 국세청에 사업자 등록된 전문 철거업체를 이용해야 하며, 직접(자력) 철거는 지원금이 나오지 않습니다.');
+      warns.push('철거 전·후 사진 촬영, 전자세금계산서·이체확인증 구비가 필수이며 지원금은 예산 소진 시 조기 마감됩니다.');
+      document.getElementById('c_warnBox').innerHTML = '<strong>지원금 깎이지 않기 위한 필수 주의사항</strong><ul style="margin:6px 0 0;padding-left:18px;">' + warns.map(w => `<li>${w}</li>`).join('') + '</ul>';
+
+      document.getElementById('c_doneMsg').style.display = 'none';
+      const card = document.getElementById('c_resultCard');
+      card.style.display = 'block';
+      card.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('c_leadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('c_submitBtn');
+      btn.disabled = true;
+      btn.textContent = '접수 중입니다...';
+
+      const payload = {
+        project: '폐업원상복구',
+        ...cSnapshot,
+        area: document.getElementById('c_area').value.trim(),
+        name: document.getElementById('c_name').value.trim(),
+        phone: document.getElementById('c_phone').value.trim(),
+        existingVendor: document.getElementById('c_existingVendor').value,
+        consent: document.getElementById('c_consent').checked,
+        ref: currentRef,
+        createdAt: new Date().toISOString()
+      };
+
+      try {
+        await sendToSheet(payload);
+        document.getElementById('c_doneMsg').style.display = 'block';
+        e.target.reset();
+      } catch (err) {
+        alert('일시적인 전송 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '원스톱 철거+중고매입 무료 견적 신청';
+      }
+    });
+  </script>
+</body>
+</html>
