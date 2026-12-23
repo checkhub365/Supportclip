@@ -1,8 +1,9 @@
 <!--
   [지원금클립 통합 사이트 - GitHub Pages 최종 배포용 index.html]
-  - Web3Forms 실시간 이메일 알림 연동 완료 (유입코드 ref / 마스킹 번호 / 진단요약 자동 발송)
+  - Web3Forms 실시간 이메일 알림 연동 완료 (유입코드 ref / 마스킹 번호 / 진단요약 / 동의이력 자동 발송)
   - 문의 이메일: supportclip@gmail.com 반영 완료
-  - 추후 PC에서 구글 시트도 연동하고 싶으면 아래 GOOGLE_SHEET_URL 자리에 /exec 주소만 추가하세요.
+  - 개인정보보호법 기준 반영: 전체 동의 + 수집·이용 동의 / 제3자 제공 동의 분리 + 이용약관·개인정보처리방침 전문 팝업(국외 서버 경유 고지 포함)
+  - 추후 PC에서 구글 시트도 함께 연동하고 싶으면 아래 GOOGLE_SHEET_URL 자리에 /exec 주소만 추가하세요.
 -->
 <!DOCTYPE html>
 <html lang="ko">
@@ -13,6 +14,7 @@
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", sans-serif; }
     body { margin: 0; background: #f3f5f8; color: #191f28; line-height: 1.55; }
+    body.modal-open { overflow: hidden; }
 
     /* 상단 브랜드 헤더 & 탭 네비게이션 */
     .site-header { background: #ffffff; border-bottom: 1px solid #e5e8eb; position: sticky; top: 0; z-index: 100; }
@@ -59,7 +61,7 @@
       width: 100%; padding: 12px; border: 1.5px solid #d7dde5; border-radius: 10px; font-size: 14px; background: #fff; color: #191f28;
     }
 
-    .cta-btn { width: 100%; padding: 15px; border: none; border-radius: 12px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 22px; transition: 0.15s; }
+    .cta-btn { width: 100%; padding: 15px; border: none; border-radius: 12px; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 20px; transition: 0.15s; }
     .cta-v { background: #1a56db; }
     .cta-v:disabled { background: #9db7ea; cursor: not-allowed; }
     .cta-c { background: #3730a3; }
@@ -77,8 +79,19 @@
     .net-num { font-size: 25px; font-weight: 800; color: #3730a3; margin-top: 4px; }
 
     .form-divider { margin-top: 20px; border-top: 1px solid #dbe4f0; padding-top: 18px; }
-    .consent-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 12px; color: #475569; margin-top: 14px; }
-    .consent-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    /* 분리 동의 영역 (전체 동의 + 수집·이용 / 제3자 제공) */
+    .consent-group { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; margin-top: 16px; }
+    .consent-all { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; color: #191f28; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; cursor: pointer; }
+    .consent-item { margin-bottom: 10px; }
+    .consent-item:last-of-type { margin-bottom: 0; }
+    .consent-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .consent-label { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; font-weight: 600; color: #333d4b; cursor: pointer; flex: 1; }
+    .consent-all input[type="checkbox"], .consent-label input[type="checkbox"] { width: 17px; height: 17px; margin-top: 2px; accent-color: #1a56db; flex-shrink: 0; cursor: pointer; }
+    .consent-view-btn { border: none; background: transparent; color: #6b7684; font-size: 12px; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 2px 4px; flex-shrink: 0; }
+    .consent-view-btn:hover { color: #1a56db; }
+    .consent-summary { font-size: 11.5px; color: #64748b; margin: 5px 0 0 25px; line-height: 1.5; }
+
     .done-msg { display: none; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 16px; border-radius: 12px; font-size: 14px; font-weight: 600; margin-top: 16px; text-align: center; }
 
     /* 자주 묻는 질문 (FAQ) 아코디언 */
@@ -91,13 +104,34 @@
     .faq-item[open] summary::after { content: "−"; color: #1a56db; }
     .faq-ans { margin: 8px 0 0; font-size: 13px; color: #4e5968; line-height: 1.6; }
 
-    /* 하단 운영 정보 & 문의 푸터 */
+    /* 하단 운영 정보 & 약관 링크 푸터 */
     .site-footer { background: #ffffff; border: 1px solid #e5e8eb; border-radius: 14px; padding: 18px 16px; text-align: center; font-size: 12px; color: #6b7684; margin-top: 20px; line-height: 1.65; }
     .footer-brand { font-size: 13px; font-weight: 800; color: #333d4b; margin-bottom: 4px; }
     .footer-contact { margin: 8px 0 10px; font-size: 12px; color: #333d4b; }
     .footer-contact a { color: #1a56db; font-weight: 700; text-decoration: none; }
     .footer-contact a:hover { text-decoration: underline; }
+    .footer-links { display: flex; justify-content: center; align-items: center; gap: 12px; margin: 10px 0 12px; }
+    .footer-link-btn { border: 1px solid #dde2ec; background: #f8fafc; color: #333d4b; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: 0.15s; }
+    .footer-link-btn:hover { border-color: #1a56db; color: #1a56db; background: #eff5ff; }
     .footer-legal { font-size: 11px; color: #8b95a1; margin-top: 8px; padding-top: 10px; border-top: 1px solid #f0f2f5; }
+
+    /* 약관·개인정보처리방침 팝업 모달 */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 1000; padding: 16px; align-items: center; justify-content: center; }
+    .modal-backdrop.open { display: flex; }
+    .modal-dialog { width: 100%; max-width: 520px; max-height: 85vh; background: #ffffff; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #e5e8eb; }
+    .modal-title { font-size: 16px; font-weight: 800; color: #191f28; margin: 0; }
+    .modal-close { border: none; background: transparent; font-size: 24px; line-height: 1; color: #6b7684; cursor: pointer; padding: 4px 8px; }
+    .modal-close:hover { color: #191f28; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; font-size: 13px; color: #333d4b; line-height: 1.65; }
+    .modal-body h3 { font-size: 14px; font-weight: 800; color: #191f28; margin: 16px 0 6px; }
+    .modal-body h3:first-child { margin-top: 0; }
+    .modal-body p { margin: 0 0 8px; }
+    .modal-body ul { margin: 0 0 10px; padding-left: 18px; }
+    .modal-body li { margin-bottom: 4px; }
+    .modal-note { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #475569; margin-top: 10px; }
+    .modal-footer { padding: 12px 20px; border-top: 1px solid #e5e8eb; }
+    .modal-ok-btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #191f28; color: #ffffff; font-size: 14px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -144,7 +178,7 @@
         <div class="q-title">1. 사업자등록증상 주 업종이 제조업입니까?</div>
         <div class="opt-grid" data-q="mfg">
           <button type="button" class="opt-btn" data-val="yes">예, 제조업(또는 제조 관련 업종)입니다</button>
-          <button type="button" class="opt-btn" data-val="no">아니오, 비제조(유통·서비스·소상공인)입니다</button>
+          <button type="button" class="opt-btn" data-val="no">아니요, 비제조(유통·서비스·소상공인)입니다</button>
         </div>
 
         <div class="q-title">2. 최근 3년 평균 매출액 구간은 어디인가요?</div>
@@ -165,7 +199,7 @@
 
         <div class="q-title">4. 현재 국세·지방세 체납 또는 휴·폐업 상태인가요?</div>
         <div class="opt-grid" data-q="tax">
-          <button type="button" class="opt-btn" data-val="ok">아니오, 정상 운영 중입니다</button>
+          <button type="button" class="opt-btn" data-val="ok">아니요, 정상 운영 중입니다</button>
           <button type="button" class="opt-btn" data-val="fail">예, 체납 또는 휴·폐업 상태입니다</button>
         </div>
 
@@ -201,22 +235,44 @@
 
             <label class="field" for="v_existingVendor">현재 상담·진행 중인 특정 바우처 수행기관이 있으신가요?</label>
             <select id="v_existingVendor">
-              <option value="없음(신규연결)">아니오, 정해진 수행기관 없이 새로 추천받고 싶습니다</option>
+              <option value="없음(신규연결)">아니요, 정해진 수행기관 없이 새로 추천받고 싶습니다</option>
               <option value="타사비교희망">예, 다른 곳과 상담해 봤으나 추가 비교를 원합니다</option>
             </select>
 
-            <div class="consent-box">
-              <strong>[필수] 개인정보 제3자 제공 동의</strong><br />
-              • 제공받는 자: 지원금클립 연계 중소기업 혁신바우처 공식 수행기관 (연결 시 상호 사전 안내)<br />
-              • 제공 목적: 바우처 지원 가능 여부 안내 및 선택 분야 맞춤 견적·도입 상담<br />
-              • 제공 항목: 회사명, 담당자 성함, 연락처, 자가진단 입력 항목(업종·매출구간·지역·희망분야·기존상담여부)<br />
-              • 보유 및 이용 기간: 상담 종료 후 6개월 또는 목적 달성 시 지체 없이 파기<br />
-              • 동의 거부권: 동의를 거부할 수 있으나, 거부 시 공식 수행기관 맞춤 견적 연결이 제한됩니다.
+            <div class="consent-group">
+              <label class="consent-all">
+                <input type="checkbox" id="v_agreeAll" />
+                <span>필수 약관 전체 동의</span>
+              </label>
+
+              <div class="consent-item">
+                <div class="consent-row">
+                  <label class="consent-label">
+                    <input type="checkbox" id="v_consentCollect" required />
+                    <span>[필수] 개인정보 수집·이용 동의</span>
+                  </label>
+                  <button type="button" class="consent-view-btn" onclick="openModal('privacy')">전문 보기</button>
+                </div>
+                <div class="consent-summary">
+                  • 수집 항목: 회사명, 담당자 성함/직급, 연락처, 자가진단 입력 항목<br />
+                  • 목적·보유: 무료 상담 연결 및 이력 관리 / 상담 종료 후 6개월(또는 목적 달성 시 파기)
+                </div>
+              </div>
+
+              <div class="consent-item">
+                <div class="consent-row">
+                  <label class="consent-label">
+                    <input type="checkbox" id="v_consentThird" required />
+                    <span>[필수] 개인정보 제3자 제공 동의</span>
+                  </label>
+                  <button type="button" class="consent-view-btn" onclick="openModal('thirdVoucher')">내용 보기</button>
+                </div>
+                <div class="consent-summary">
+                  • 제공받는 자: 지원금클립 연계 혁신바우처 공식 수행기관 (연결 전 상호 사전 안내)<br />
+                  • 목적·보유: 선택 분야 맞춤 견적·도입 상담 / 상담 종료 후 6개월 파기 (거부 시 연결 제한)
+                </div>
+              </div>
             </div>
-            <label class="consent-check">
-              <input type="checkbox" id="v_consent" required />
-              <span>위 개인정보 제3자 제공 내용에 동의합니다. (필수)</span>
-            </label>
 
             <button type="submit" class="cta-btn cta-v" id="v_submitBtn">공식 수행기관 무료 견적 연결 신청</button>
           </form>
@@ -262,7 +318,7 @@
         </div>
 
         <label class="field" for="c_pyeong">1. 점포 전용면적 (평 기준 입력, 예: 15)</label>
-        <input type="number" id="c_pyeong" min="1" max="300" value="15" placeholder="전용면적 평수 입력" />
+        <input type="number" id="c_pyeong" min="1" max="1000" value="15" placeholder="전용면적 평수 입력" />
 
         <label class="field" for="c_type">2. 업종 및 원상복구 철거 난이도</label>
         <select id="c_type">
@@ -324,23 +380,46 @@
             <label class="field" for="c_phone">연락처</label>
             <input type="tel" id="c_phone" required placeholder="010-0000-0000" />
 
-            <label class="field" for="c_existingVendor">현재 계약·견적 상담 중인 특정 철거/중고매입 업체가 있으신가요?</label>
+            <label class="field" for="c_existingVendor">현재 계약·견적 상담 중인 특정 철거·중고매입 업체가 있으신가요?</label>
             <select id="c_existingVendor">
-              <option value="없음(신규연결)">아니오, 아직 정해진 업체 없이 새로 알아보는 중입니다</option>
+              <option value="없음(신규연결)">아니요, 아직 정해진 업체 없이 새로 알아보는 중입니다</option>
               <option value="타사비교희망">예, 타사 견적은 받아봤고 추가 비교를 원합니다</option>
             </select>
 
-            <div class="consent-box">
-              <strong>[필수] 개인정보 제3자 제공 동의</strong><br />
-              • 제공받는 자: 지원금클립 지역별 제휴 사업자등록 철거업체 및 중고집기 매입업체 (연결 시 상호 사전 안내)<br />
-              • 제공 목적: 폐업 원상복구 철거 및 중고 집기 매입 원스톱 방문 견적 상담<br />
-              • 제공 항목: 성함, 연락처, 점포 지역, 면적·업종·집기 상태·기존상담여부 입력 정보<br />
-              • 보유 기간: 상담 완료 후 6개월 또는 목적 달성 시 파기 / 거부 시 비교견적 연결 제한
+            <div class="consent-group">
+              <label class="consent-all">
+                <input type="checkbox" id="c_agreeAll" />
+                <span>필수 약관 전체 동의</span>
+              </label>
+
+              <div class="consent-item">
+                <div class="consent-row">
+                  <label class="consent-label">
+                    <input type="checkbox" id="c_consentCollect" required />
+                    <span>[필수] 개인정보 수집·이용 동의</span>
+                  </label>
+                  <button type="button" class="consent-view-btn" onclick="openModal('privacy')">전문 보기</button>
+                </div>
+                <div class="consent-summary">
+                  • 수집 항목: 성함, 연락처, 점포 지역, 면적·업종·집기 상태 등 진단 입력 항목<br />
+                  • 목적·보유: 무료 비교견적 연결 및 이력 관리 / 상담 종료 후 6개월(또는 목적 달성 시 파기)
+                </div>
+              </div>
+
+              <div class="consent-item">
+                <div class="consent-row">
+                  <label class="consent-label">
+                    <input type="checkbox" id="c_consentThird" required />
+                    <span>[필수] 개인정보 제3자 제공 동의</span>
+                  </label>
+                  <button type="button" class="consent-view-btn" onclick="openModal('thirdClosure')">내용 보기</button>
+                </div>
+                <div class="consent-summary">
+                  • 제공받는 자: 지원금클립 지역별 제휴 사업자등록 철거·중고매입 업체 (연결 전 상호 사전 안내)<br />
+                  • 목적·보유: 원상복구 철거 및 중고 집기 매입 방문 견적 상담 / 상담 종료 후 6개월 파기
+                </div>
+              </div>
             </div>
-            <label class="consent-check">
-              <input type="checkbox" id="c_consent" required />
-              <span>위 개인정보 제3자 제공 내용에 동의합니다. (필수)</span>
-            </label>
 
             <button type="submit" class="cta-btn cta-c" id="c_submitBtn">원스톱 철거+중고매입 무료 견적 신청</button>
           </form>
@@ -375,6 +454,10 @@
       <div class="footer-contact">
         운영 및 제휴 문의: <a id="footerEmailLink" href="mailto:supportclip@gmail.com">supportclip@gmail.com</a>
       </div>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" onclick="openModal('terms')">이용약관</button>
+        <button type="button" class="footer-link-btn" onclick="openModal('privacy')">개인정보처리방침</button>
+      </div>
       <div class="footer-legal">
         본 페이지는 순수 온라인 자가진단 및 공식 제휴사 상담 연결만 지원하며,<br />
         행정사법 등 관련 법령 준수를 위해 사업계획서·지원금 신청서 대필 및 관공서 대리 접수는 일절 진행하지 않습니다.<br />
@@ -382,6 +465,20 @@
       </div>
     </footer>
   </main>
+
+  <!-- 약관·개인정보처리방침 공용 팝업 모달 -->
+  <div class="modal-backdrop" id="policyModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">안내</h2>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="닫기">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="modal-ok-btn" id="modalOkBtn">확인</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     // ★ 설정 영역 (세팅 완료)
@@ -417,14 +514,157 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // 접속 시 ?tab=closure 파라미터가 있으면 폐업 탭 바로 열기
     if (urlParams.get('tab') === 'closure') {
       switchTab('closure');
     }
 
-    // 전화번호 마스킹 및 KST 시각 포맷 헬퍼
+    // 3) 전체 동의 <-> 개별 필수 동의 연동 헬퍼
+    function bindConsentGroup(allId, collectId, thirdId) {
+      const allBox = document.getElementById(allId);
+      const collectBox = document.getElementById(collectId);
+      const thirdBox = document.getElementById(thirdId);
+      if (!allBox || !collectBox || !thirdBox) return;
+
+      allBox.addEventListener('change', () => {
+        collectBox.checked = allBox.checked;
+        thirdBox.checked = allBox.checked;
+      });
+
+      const syncAll = () => {
+        allBox.checked = collectBox.checked && thirdBox.checked;
+      };
+      collectBox.addEventListener('change', syncAll);
+      thirdBox.addEventListener('change', syncAll);
+    }
+
+    bindConsentGroup('v_agreeAll', 'v_consentCollect', 'v_consentThird');
+    bindConsentGroup('c_agreeAll', 'c_consentCollect', 'c_consentThird');
+
+    // 4) 약관·개인정보처리방침 팝업 모달 콘텐츠 및 제어
+    const POLICY_DOCS = {
+      terms: {
+        title: '지원금클립 이용약관',
+        html: `
+          <h3>제1조 (목적 및 서비스 성격)</h3>
+          <p>본 약관은 지원금클립(SupportClip, 이하 "서비스")이 제공하는 사업자 정부지원금 온라인 자가진단 계산기 및 제휴 업체 무료 상담 연결 서비스의 이용 조건과 책임 범위를 규정합니다.</p>
+          <h3>제2조 (계산 결과의 추정치 성격 및 면책)</h3>
+          <ul>
+            <li>본 서비스의 예상 지원율, 자부담금, 철거비, 중고 매입 회수금 등은 공개된 정부 공고 및 업계 평균 단가를 바탕으로 산출한 <strong>참고용 추정치</strong>입니다.</li>
+            <li>최종 지원 대상 여부, 지원 한도, 실제 견적 금액은 주관기관(중소벤처기업진흥공단·소상공인시장진흥공단 등)의 공고 기준·심사 결과 및 현장 실사에 따라 달라질 수 있으며, 서비스는 추정치와 실제 결과의 차이에 대해 법적 책임을 지지 않습니다.</li>
+          </ul>
+          <h3>제3조 (행정사법 등 관련 법령 준수)</h3>
+          <p>서비스는 순수 온라인 자가진단 및 공식 수행기관·정식 사업자 제휴팀과의 상담 연결만 제공합니다. 사업계획서·지원금 신청서 대필, 증빙서류 위·변조, 관공서 대리 접수 등 법령상 제한되는 업무는 일절 수행하지 않습니다.</p>
+          <h3>제4조 (제휴사와의 계약 당사자 및 책임 한계)</h3>
+          <ul>
+            <li>서비스는 이용자와 제휴 업체(혁신바우처 공식 수행기관, 사업자등록 철거업체 및 중고집기 매입업체) 간의 상담 연결을 무료로 중개하는 플랫폼이며, 용역·시공·매매 계약의 당사자가 아닙니다.</li>
+            <li>실제 견적 조건, 계약 체결, 시공 품질, 대금 결제, 사후 A/S 및 분쟁 처리에 관한 권리와 책임은 이용자와 해당 제휴 업체 간에 직접 귀속됩니다.</li>
+          </ul>
+          <h3>제5조 (이용자의 의무)</h3>
+          <p>이용자는 허위 연락처 입력, 타인 명의 도용, 영업 방해 목적의 반복 신청을 하여서는 안 되며, 이로 인해 발생하는 문제에 대한 책임은 이용자에게 있습니다.</p>
+          <div class="modal-note">시행일: 2026년 12월 23일 · 문의: ${CONTACT_EMAIL}</div>
+        `
+      },
+      privacy: {
+        title: '개인정보처리방침',
+        html: `
+          <h3>1. 수집하는 개인정보 항목 및 방법</h3>
+          <ul>
+            <li><strong>혁신바우처 상담 신청 시:</strong> 회사명, 담당자 성함/직급, 연락처, 자가진단 입력값(제조업 여부, 매출 구간, 사업장 지역, 체납 여부, 희망 분야, 기존 상담 업체 여부), 유입 경로 코드(ref)</li>
+            <li><strong>폐업 원상복구 상담 신청 시:</strong> 성함, 연락처, 점포 지역, 자가진단 입력값(전용면적, 업종 난이도, 임대·운영 조건, 중고 집기 여부, 기존 상담 업체 여부), 유입 경로 코드(ref)</li>
+          </ul>
+          <h3>2. 개인정보의 수집·이용 목적</h3>
+          <p>이용자가 요청한 정부지원금 자가진단 결과 기반의 무료 비교견적·상담 연결, 중복·허위 신청 확인, 제휴 파트너 유입 정산(마스킹된 비식별 정보 활용), 민원 대응을 위해서만 이용합니다.</p>
+          <h3>3. 보유 및 이용 기간과 파기 절차</h3>
+          <ul>
+            <li>원칙적으로 상담 연결 종료 후 <strong>6개월</strong> 보관 후 지체 없이 복구 불가능한 방법으로 파기합니다.</li>
+            <li>단, 이용자가 파기·삭제를 요청하는 경우 관련 법령에 따른 보존 의무가 없는 한 지체 없이 삭제합니다.</li>
+          </ul>
+          <h3>4. 개인정보의 제3자 제공</h3>
+          <p>이용자가 별도로 <strong>[필수] 개인정보 제3자 제공 동의</strong>에 체크한 경우에 한하여, 조건에 맞는 제휴 업체에 상담 목적 범위 내에서 제공합니다. 제휴 업체 배정 시 연결 전 문자 또는 유선으로 해당 제휴사 상호를 사전 안내합니다.</p>
+          <h3>5. 개인정보 처리위탁 및 국외 전송 고지</h3>
+          <ul>
+            <li><strong>수탁자(전송 도구):</strong> Web3Forms (해외 서버 기반 폼 전송 서비스)</li>
+            <li><strong>위탁 업무 내용:</strong> 웹 페이지 신청 폼 입력 데이터의 암호화(HTTPS) 전송 및 운영자 이메일 수신 중계</li>
+            <li><strong>보유·이용 기간:</strong> 전송 완료 즉시 처리 목적 달성 (별도 마케팅 활용 없음)</li>
+            <li>본 서비스는 안정적인 실시간 상담 접수를 위해 위 해외 전송 도구를 경유하며, 이에 동의하지 않을 경우 온라인 신청 폼 이용이 제한됩니다(이메일 직접 문의 가능).</li>
+          </ul>
+          <h3>6. 정보주체의 권리 및 개인정보 보호 담당 창구</h3>
+          <p>이용자는 언제든지 본인 개인정보의 열람, 정정, 삭제, 처리정지를 요청할 수 있으며, 아래 이메일로 요청 시 지체 없이 조치합니다.</p>
+          <div class="modal-note">개인정보 보호 문의 창구: 지원금클립 운영팀 (${CONTACT_EMAIL})<br />시행일: 2026년 12월 23일</div>
+        `
+      },
+      thirdVoucher: {
+        title: '[필수] 개인정보 제3자 제공 동의 (혁신바우처)',
+        html: `
+          <h3>1. 개인정보를 제공받는 자</h3>
+          <p>지원금클립과 제휴된 중소기업 혁신바우처 공식 수행기관(마케팅·기술지원·컨설팅 분야 검증 업체 1~2곳). 실제 배정 및 연락 전 신청자께 해당 수행기관의 상호를 사전 안내합니다.</p>
+          <h3>2. 제공받는 자의 이용 목적</h3>
+          <p>중소기업 혁신바우처 지원 가능 여부 안내, 선택 분야 맞춤 견적 산출 및 도입 상담 진행</p>
+          <h3>3. 제공하는 개인정보 항목</h3>
+          <p>회사명, 담당자 성함/직급, 연락처, 자가진단 입력 항목(제조업 여부, 매출 구간, 사업장 지역, 희망 분야, 기존 상담 수행기관 여부)</p>
+          <h3>4. 제공받는 자의 보유 및 이용 기간</h3>
+          <p>상담 종료 후 6개월 또는 제공 목적 달성 시 지체 없이 파기 (단, 계약 체결 시 관련 법령에 따름)</p>
+          <h3>5. 동의 거부권 및 불이익</h3>
+          <p>이용자는 개인정보 제3자 제공에 동의하지 않을 권리가 있습니다. 다만, 동의를 거부하실 경우 공식 수행기관 무료 견적·상담 연결 서비스 이용이 제한됩니다.</p>
+        `
+      },
+      thirdClosure: {
+        title: '[필수] 개인정보 제3자 제공 동의 (폐업 원상복구)',
+        html: `
+          <h3>1. 개인정보를 제공받는 자</h3>
+          <p>지원금클립 지역별 제휴 사업자등록 전문 철거업체 및 중고 집기 매입업체(1~2곳). 실제 배정 및 연락 전 신청자께 해당 제휴사의 상호를 사전 안내합니다.</p>
+          <h3>2. 제공받는 자의 이용 목적</h3>
+          <p>상가·사무실 폐업 원상복구 철거 및 중고 집기 매입 원스톱 방문 견적·상담 진행, 점포철거비 지원 정산 서류 안내</p>
+          <h3>3. 제공하는 개인정보 항목</h3>
+          <p>성함, 연락처, 점포 지역, 자가진단 입력 항목(전용면적, 업종 난이도, 지원 자격 여부, 중고 집기 상태, 기존 상담 업체 여부)</p>
+          <h3>4. 제공받는 자의 보유 및 이용 기간</h3>
+          <p>상담 종료 후 6개월 또는 제공 목적 달성 시 지체 없이 파기 (단, 계약 체결 시 관련 법령에 따름)</p>
+          <h3>5. 동의 거부권 및 불이익</h3>
+          <p>이용자는 개인정보 제3자 제공에 동의하지 않을 권리가 있습니다. 다만, 동의를 거부하실 경우 원스톱 철거·중고매입 무료 비교견적 연결 서비스 이용이 제한됩니다.</p>
+        `
+      }
+    };
+
+    const modalEl = document.getElementById('policyModal');
+    const modalTitleEl = document.getElementById('modalTitle');
+    const modalBodyEl = document.getElementById('modalBody');
+
+    function openModal(docKey) {
+      const doc = POLICY_DOCS[docKey];
+      if (!doc) return;
+      modalTitleEl.textContent = doc.title;
+      modalBodyEl.innerHTML = doc.html;
+      modalBodyEl.scrollTop = 0;
+      modalEl.classList.add('open');
+      document.body.classList.add('modal-open');
+    }
+
+    function closeModal() {
+      modalEl.classList.remove('open');
+      document.body.classList.remove('modal-open');
+    }
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('modalOkBtn').addEventListener('click', closeModal);
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modalEl.classList.contains('open')) closeModal();
+    });
+
+    // 5) 연락처 검증 · 마스킹 · KST 시각 포맷 헬퍼
+    function normalizeDigits(rawPhone) {
+      return String(rawPhone || '').replace(/[^0-9]/g, '');
+    }
+
+    function isValidPhone(rawPhone) {
+      const digits = normalizeDigits(rawPhone);
+      return digits.length >= 9 && digits.length <= 12;
+    }
+
     function maskPhone(rawPhone) {
-      const digits = String(rawPhone || '').replace(/[^0-9]/g, '');
+      const digits = normalizeDigits(rawPhone);
       return digits.length >= 8 ? `${digits.slice(0, 3)}-****-${digits.slice(-4)}` : '확인필요';
     }
 
@@ -444,7 +684,7 @@
       return `제조:${payload.mfg || '-'} / 매출:${payload.sales || '-'} / 지역:${payload.region || '-'} / 분야:${payload.need || '-'} / 기존상담업체:${payload.existingVendor || '미입력'}`;
     }
 
-    // 3) 공통 전송 헬퍼 (Web3Forms 실시간 이메일 + 선택적 구글 시트 동시 전송)
+    // 6) 공통 전송 헬퍼 (Web3Forms 실시간 이메일 + 선택적 구글 시트 동시 전송)
     async function sendLead(payload) {
       const orgOrArea = payload.company || payload.area || '';
       const masked = maskPhone(payload.phone);
@@ -464,7 +704,8 @@
         '연락처(마스킹)': masked,
         '기존상담업체': payload.existingVendor,
         '세부내용': detailSummary,
-        '제3자제공동의': payload.consent ? '동의함' : '미동의'
+        '개인정보수집이용동의': payload.consentCollect ? '동의함' : '미동의',
+        '제3자제공동의': payload.consentThird ? '동의함' : '미동의'
       };
 
       const res = await fetch('https://api.web3forms.com/submit', {
@@ -553,6 +794,20 @@
 
     document.getElementById('v_leadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const phoneVal = document.getElementById('v_phone').value.trim();
+      const consentCollect = document.getElementById('v_consentCollect').checked;
+      const consentThird = document.getElementById('v_consentThird').checked;
+
+      if (!isValidPhone(phoneVal)) {
+        alert('올바른 연락처(숫자 9~12자리)를 입력해 주세요.');
+        document.getElementById('v_phone').focus();
+        return;
+      }
+      if (!consentCollect || !consentThird) {
+        alert('필수 개인정보 수집·이용 및 제3자 제공에 모두 동의해 주세요.');
+        return;
+      }
+
       const btn = document.getElementById('v_submitBtn');
       btn.disabled = true;
       btn.textContent = '접수 중입니다...';
@@ -562,9 +817,11 @@
         ...vState,
         company: document.getElementById('v_company').value.trim(),
         name: document.getElementById('v_name').value.trim(),
-        phone: document.getElementById('v_phone').value.trim(),
+        phone: phoneVal,
         existingVendor: document.getElementById('v_existingVendor').value,
-        consent: document.getElementById('v_consent').checked,
+        consentCollect,
+        consentThird,
+        consent: consentCollect && consentThird,
         ref: currentRef,
         createdAt: new Date().toISOString()
       };
@@ -585,7 +842,16 @@
     let cSnapshot = {};
 
     document.getElementById('c_calcBtn').addEventListener('click', () => {
-      const pyeong = Math.max(1, Number(document.getElementById('c_pyeong').value || 10));
+      const pyeongInput = document.getElementById('c_pyeong');
+      const rawPyeong = Number(pyeongInput.value);
+      if (!rawPyeong || isNaN(rawPyeong) || rawPyeong < 1) {
+        alert('점포 전용면적(평)을 1 이상의 숫자로 입력해 주세요.');
+        pyeongInput.focus();
+        return;
+      }
+      const pyeong = Math.min(1000, Math.round(rawPyeong));
+      pyeongInput.value = pyeong;
+
       const typeEl = document.getElementById('c_type');
       const usedEl = document.getElementById('c_used');
       const [cMin, cMax] = typeEl.value.split(',').map(Number);
@@ -614,7 +880,7 @@
       const warns = [];
       if (!eligible) warns.push('선택하신 조건(자가·무상임차, 60일 미만, 단순 이전 등)은 희망리턴패키지 점포철거비 지원 대상에서 제외됩니다.');
       warns.push('반드시 국세청에 사업자 등록된 전문 철거업체를 이용해야 하며, 직접(자력) 철거는 지원금이 나오지 않습니다.');
-      warns.push('철거 전·후 사진 촬영, 전자세금계산서·이체확인증 구비가 필수이며 지원금은 예산 소진 시 조기 마감됩니다.');
+      warns.push('철거 전후 사진 촬영, 전자세금계산서·이체확인증 구비가 필수이며 지원금은 예산 소진 시 조기 마감됩니다.');
       document.getElementById('c_warnBox').innerHTML = '<strong>지원금 깎이지 않기 위한 필수 주의사항</strong><ul style="margin:6px 0 0;padding-left:18px;">' + warns.map(w => `<li>${w}</li>`).join('') + '</ul>';
 
       document.getElementById('c_doneMsg').style.display = 'none';
@@ -625,6 +891,20 @@
 
     document.getElementById('c_leadForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const phoneVal = document.getElementById('c_phone').value.trim();
+      const consentCollect = document.getElementById('c_consentCollect').checked;
+      const consentThird = document.getElementById('c_consentThird').checked;
+
+      if (!isValidPhone(phoneVal)) {
+        alert('올바른 연락처(숫자 9~12자리)를 입력해 주세요.');
+        document.getElementById('c_phone').focus();
+        return;
+      }
+      if (!consentCollect || !consentThird) {
+        alert('필수 개인정보 수집·이용 및 제3자 제공에 모두 동의해 주세요.');
+        return;
+      }
+
       const btn = document.getElementById('c_submitBtn');
       btn.disabled = true;
       btn.textContent = '접수 중입니다...';
@@ -634,9 +914,11 @@
         ...cSnapshot,
         area: document.getElementById('c_area').value.trim(),
         name: document.getElementById('c_name').value.trim(),
-        phone: document.getElementById('c_phone').value.trim(),
+        phone: phoneVal,
         existingVendor: document.getElementById('c_existingVendor').value,
-        consent: document.getElementById('c_consent').checked,
+        consentCollect,
+        consentThird,
+        consent: consentCollect && consentThird,
         ref: currentRef,
         createdAt: new Date().toISOString()
       };
