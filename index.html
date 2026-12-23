@@ -843,6 +843,61 @@
       margin: 8px 0;
     }
     .err-msg.show { display: block; }
+    .kakao-gate-hint {
+      display: none;
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--red);
+      line-height: 1.45;
+    }
+    .kakao-gate-hint.show { display: block; }
+    .kakao-quick {
+      margin-top: 8px;
+      padding: 10px 11px;
+      border: 1px solid #e5d85c;
+      border-radius: 9px;
+      background: #fffdf0;
+    }
+    .kakao-quick-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .kakao-quick-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+    }
+    .kakao-quick-row input {
+      padding: 9px 10px;
+      font-size: 14px;
+      min-height: 40px;
+    }
+    .kakao-quick-btn {
+      border: 1px solid #e5d85c;
+      border-radius: 8px;
+      background: var(--kakao);
+      color: #191919;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 0 12px;
+      min-height: 40px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .kakao-quick-btn:hover { background: var(--kakao-hover); }
+    @media (max-width: 420px) {
+      .kakao-quick-row { grid-template-columns: 1fr 1fr; }
+      .kakao-quick-btn { grid-column: 1 / -1; }
+    }
+
+
 
     .done-card {
       display: none;
@@ -875,6 +930,55 @@
       gap: 7px;
       margin-top: 10px;
     }
+    .relay-box {
+      margin-top: 10px;
+      background: var(--white);
+      border: 1px solid var(--green-line);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .relay-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      margin-bottom: 5px;
+    }
+    .relay-pre {
+      margin: 0;
+      padding: 8px 10px;
+      background: var(--bg);
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--ink);
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .relay-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .relay-btn {
+      border: 1px solid var(--line-2);
+      background: var(--white);
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .relay-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .relay-btn.kakao {
+      background: var(--kakao);
+      border-color: #e5d85c;
+      color: #191919;
+    }
+
     .done-copy-btn {
       border: 1px solid var(--green-line);
       background: var(--white);
@@ -1574,7 +1678,18 @@
 
                 <div class="err-msg" id="v_formErr"></div>
                 <button type="submit" class="btn-cta" id="v_submitBtn">공식 수행기관 무료 견적 받기</button>
+                                <div class="kakao-quick" id="v_kakaoQuick">
+                  <div class="kakao-quick-head">
+                    <span>기본 2칸 입력 · 카톡 전달용 문구 복사</span>
+                  </div>
+                  <div class="kakao-quick-row">
+                    <input type="text" id="v_qkName" placeholder="회사·성함" />
+                    <input type="tel" id="v_qkPhone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" />
+                    <button type="button" class="kakao-quick-btn" id="v_qkBtn">카톡 복사·열기</button>
+                  </div>
+                </div>
                 <a class="btn-kakao" id="v_kakaoBtn" href="https://open.kakao.com/o/st8JCN2i" target="_blank" rel="noopener noreferrer">결과 복사 후 카톡으로 먼저 물어보기</a>
+                <div class="kakao-gate-hint" id="v_kakaoHint"></div>
                 <p class="submit-reassure">중개 수수료 없음 · 원치 않을 때 바로 중단 가능</p>
               </form>
 
@@ -1840,7 +1955,18 @@
 
                 <div class="err-msg" id="c_formErr"></div>
                 <button type="submit" class="btn-cta" id="c_submitBtn">철거·중고매입 무료 견적 받기</button>
+                                <div class="kakao-quick" id="c_kakaoQuick">
+                  <div class="kakao-quick-head">
+                    <span>기본 2칸 입력 · 카톡 전달용 문구 복사</span>
+                  </div>
+                  <div class="kakao-quick-row">
+                    <input type="text" id="c_qkArea" placeholder="지역·성함" />
+                    <input type="tel" id="c_qkPhone" inputmode="numeric" maxlength="13" placeholder="010-0000-0000" />
+                    <button type="button" class="kakao-quick-btn" id="c_qkBtn">카톡 복사·열기</button>
+                  </div>
+                </div>
                 <a class="btn-kakao" id="c_kakaoBtn" href="https://open.kakao.com/o/st8JCN2i" target="_blank" rel="noopener noreferrer">결과 복사 후 카톡으로 먼저 물어보기</a>
+                <div class="kakao-gate-hint" id="c_kakaoHint"></div>
                 <p class="submit-reassure">중개 수수료 없음 · 원치 않을 때 바로 중단 가능</p>
               </form>
 
@@ -2219,19 +2345,125 @@
       showToast(ok ? '계산 결과가 복사되었습니다.' : '화면을 캡처해 보관해 주세요.');
     });
 
-    // 카톡 버튼 클릭 시 계산 결과를 자동 복사해 바로 붙여넣기 가능하게 처리
-    document.getElementById('v_kakaoBtn').addEventListener('click', () => {
-      if (vCopyText) {
-        copyPlain(vCopyText);
-        showToast('계산 결과 복사 완료 · 카톡창에 바로 붙여넣으세요.');
+    function bindKakaoGate(btnId, hintId, mode) {
+      const btn = document.getElementById(btnId);
+      const hint = document.getElementById(hintId);
+      if (!btn || !hint) return;
+
+      const clearHint = () => {
+        hint.classList.remove('show');
+        hint.textContent = '';
+      };
+      if (mode === 'voucher') {
+        ['v_company', 'v_name', 'v_phone'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', clearHint);
+        });
+      } else {
+        ['c_area', 'c_name', 'c_phone'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', clearHint);
+        });
       }
-    });
-    document.getElementById('c_kakaoBtn').addEventListener('click', () => {
-      if (cCopyText) {
-        copyPlain(cCopyText);
-        showToast('계산 결과 복사 완료 · 카톡창에 바로 붙여넣으세요.');
-      }
-    });
+
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (mode === 'voucher') {
+          const cEl = document.getElementById('v_company');
+          const nEl = document.getElementById('v_name');
+          const pEl = document.getElementById('v_phone');
+          const company = cEl.value.trim();
+          const name = nEl.value.trim();
+          const phone = pEl.value.trim();
+          if (!company && !name) {
+            cEl.classList.add('err');
+            hint.textContent = '회사명 또는 성함을 먼저 입력해야 카톡 연결이 됩니다.';
+            hint.classList.add('show');
+            cEl.focus();
+            return;
+          }
+          if (!isValidPhone(phone)) {
+            pEl.classList.add('err');
+            hint.textContent = '연락처를 입력해야 카톡 연결이 됩니다.';
+            hint.classList.add('show');
+            pEl.focus();
+            return;
+          }
+          clearHint();
+          const memo = `[문의자 정보] ${company || '-'} / ${name || '-'} / ${phone} / ${vPref}`;
+          const payload = (vCopyText ? vCopyText + '\n' : '') + memo;
+          copyPlain(payload);
+          showToast('정보와 계산 결과가 복사되었습니다. 카톡창에 붙여넣으세요.');
+          window.open(KAKAO_OPENCHAT_URL, '_blank', 'noopener,noreferrer');
+        } else {
+          const aEl = document.getElementById('c_area');
+          const nEl = document.getElementById('c_name');
+          const pEl = document.getElementById('c_phone');
+          const area = aEl.value.trim();
+          const name = nEl.value.trim();
+          const phone = pEl.value.trim();
+          if (!area && !name) {
+            aEl.classList.add('err');
+            hint.textContent = '점포 지역 또는 성함을 먼저 입력해야 카톡 연결이 됩니다.';
+            hint.classList.add('show');
+            aEl.focus();
+            return;
+          }
+          if (!isValidPhone(phone)) {
+            pEl.classList.add('err');
+            hint.textContent = '연락처를 입력해야 카톡 연결이 됩니다.';
+            hint.classList.add('show');
+            pEl.focus();
+            return;
+          }
+          clearHint();
+          const nData = calcClosureData();
+          const condTag = cCustomized ? '맞춤조건' : '기본값15평';
+          const memo = `[문의자 정보] ${area || '-'} / ${name || '-'} / ${phone} / ${condTag} / ${cPref}`;
+          const payload = (cCopyText ? cCopyText + '\n' : '') + memo;
+          copyPlain(payload);
+          showToast('점포 정보와 계산 결과가 복사되었습니다. 카톡창에 붙여넣으세요.');
+          window.open(KAKAO_OPENCHAT_URL, '_blank', 'noopener,noreferrer');
+        }
+      });
+    }
+    bindKakaoGate('v_kakaoBtn', 'v_kakaoHint', 'voucher');
+    bindKakaoGate('c_kakaoBtn', 'c_kakaoHint', 'closure');
+    formatPhoneInput(document.getElementById('v_qkPhone'));
+    formatPhoneInput(document.getElementById('c_qkPhone'));
+
+    function wireQuickKakao(nameId, phoneId, btnId, mainNameId, mainPhoneId) {
+      const nEl = document.getElementById(nameId);
+      const pEl = document.getElementById(phoneId);
+      const kBtn = document.getElementById(btnId);
+      if (!nEl || !pEl || !kBtn) return;
+      kBtn.addEventListener('click', () => {
+        const mn = document.getElementById(mainNameId);
+        const mp = document.getElementById(mainPhoneId);
+        if (mn && nEl.value.trim()) mn.value = nEl.value.trim();
+        if (mp && pEl.value.trim()) mp.value = pEl.value.trim();
+        if (!nEl.value.trim()) {
+          nEl.classList.add('err');
+          nEl.focus();
+          showToast('회사·지역 또는 성함을 먼저 입력해 주세요.');
+          return;
+        }
+        if (!isValidPhone(pEl.value)) {
+          pEl.classList.add('err');
+          pEl.focus();
+          showToast('연락처를 입력해야 카톡 연결이 됩니다.');
+          return;
+        }
+        nEl.classList.remove('err');
+        pEl.classList.remove('err');
+        document.getElementById(btnId === 'v_qkBtn' ? 'v_kakaoBtn' : 'c_kakaoBtn').click();
+      });
+      nEl.addEventListener('input', () => nEl.classList.remove('err'));
+      pEl.addEventListener('input', () => pEl.classList.remove('err'));
+    }
+    wireQuickKakao('v_qkName', 'v_qkPhone', 'v_qkBtn', 'v_company', 'v_phone');
+    wireQuickKakao('c_qkArea', 'c_qkPhone', 'c_qkBtn', 'c_area', 'c_phone');
+
 
     function bindConsent(allId, c1Id, c2Id) {
       const all = document.getElementById(allId);
@@ -2381,6 +2613,19 @@
         hour12: false
       }).format(new Date());
     }
+    function buildHandoffText(meta) {
+      if (meta.project === '폐업원상복구') {
+        return `[제휴 전달 / ${meta.receiptNo}] ${meta.area} / ${meta.name} / ${meta.phone} / ${meta.contactPref} | ${meta.pyeong}평(${meta.sqm}㎡) · ${meta.typeLabel} · ${meta.eligible}(${meta.maxGov}) · 중고:${meta.usedLabel} · 기존:${meta.existingVendor}`;
+      }
+      return `[제휴 전달 / ${meta.receiptNo}] ${meta.company} / ${meta.name} / ${meta.phone} / ${meta.contactPref} | ${meta.region} · ${meta.need} · 사업비 ${meta.budget}만 · 기존:${meta.existingVendor}`;
+    }
+    function copyEncodedRelay(elId, msg) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const txt = decodeURIComponent(el.dataset.relay || '');
+      copyPlain(txt).then(() => showToast(msg || '제휴 전달용 문구가 복사되었습니다.'));
+    }
+
     function buildSummary(p) {
       if (p.project === '폐업원상복구') {
         return `평수:${p.pyeong}평(${p.sqm}㎡) / 업종:${p.typeLabel} / 지원:${p.eligible}(${p.maxGov}) / 중고:${p.usedLabel} / 연락방식:${p.contactPref} / 기존업체:${p.existingVendor}`;
@@ -2714,10 +2959,23 @@
         const kakaoFollow = KAKAO_OPENCHAT_URL
           ? `<a class="btn-kakao show" href="${KAKAO_OPENCHAT_URL}" target="_blank" rel="noopener noreferrer">급한 문의·자료 전달은 카톡 1:1로 보내기</a>`
           : '';
+        const vRelay = buildHandoffText({
+          project: '혁신바우처', receiptNo, company, name, phone,
+          contactPref: vPref, region: vState.region, need: vState.need,
+          budget: vState.budget, existingVendor
+        });
         done.innerHTML = `
           <strong>접수되었습니다 (${receiptNo})</strong>
-          조건에 맞는 공식 수행기관을 확인한 뒤, 선택하신 방식(${escapeHtml(vPref)})으로 기관명부터 먼저 안내해 드리겠습니다.
+          선택하신 방식(${escapeHtml(vPref)})으로 기관명부터 먼저 안내해 드리겠습니다.
           <div class="done-receipt">접수: ${escapeHtml(company)} / ${escapeHtml(name)} (${maskPhone(phone)})<br>취소·수정 문의: ${CONTACT_EMAIL}</div>
+          <div class="relay-box" id="v_relayBox" data-relay="${encodeURIComponent(vRelay)}">
+            <div class="relay-label">운영자 제휴 전달용 요약 (복붙 1번으로 넘김)</div>
+            <pre class="relay-pre">${escapeHtml(vRelay)}</pre>
+            <div class="relay-row">
+              <button type="button" class="relay-btn" onclick="copyEncodedRelay('v_relayBox', '제휴 전달용 요약이 복사되었습니다.')">전달 문구 복사</button>
+              <button type="button" class="relay-btn kakao" onclick="copyEncodedRelay('v_relayBox', '복사 완료 · 카톡에 붙여넣으세요.');window.open('${KAKAO_OPENCHAT_URL}','_blank','noopener,noreferrer');">카톡으로 넘기기</button>
+            </div>
+          </div>
           <div class="done-actions">
             <button type="button" class="done-copy-btn" onclick="copyPlain('${receiptNo}').then(()=>showToast('접수번호(${receiptNo})가 복사되었습니다.'))">접수번호 복사 (${receiptNo})</button>
             ${kakaoFollow}
@@ -3124,10 +3382,24 @@
         const kakaoFollow = KAKAO_OPENCHAT_URL
           ? `<a class="btn-kakao show" href="${KAKAO_OPENCHAT_URL}" target="_blank" rel="noopener noreferrer">매장·집기 사진은 카톡 1:1로 바로 보내기</a>`
           : '';
+        const cRelay = buildHandoffText({
+          project: '폐업원상복구', receiptNo, area, name, phone,
+          contactPref: cPref, pyeong: n.pyeong, sqm: n.sqm,
+          typeLabel: cState.typeLabel, eligible: n.eligible ? '지원가능' : '지원제외',
+          maxGov: n.maxGov + '만원', usedLabel: cState.usedLabel, existingVendor
+        });
         done.innerHTML = `
           <strong>접수되었습니다 (${receiptNo})</strong>
-          조건에 맞는 지역 제휴팀을 확인한 뒤, 선택하신 방식(${escapeHtml(cPref)})으로 업체명부터 먼저 안내해 드리겠습니다.
+          선택하신 방식(${escapeHtml(cPref)})으로 업체명부터 먼저 안내해 드리겠습니다.
           <div class="done-receipt">접수: ${escapeHtml(area)} / ${escapeHtml(name)} (${maskPhone(phone)})<br>취소·수정 문의: ${CONTACT_EMAIL}</div>
+          <div class="relay-box" id="c_relayBox" data-relay="${encodeURIComponent(cRelay)}">
+            <div class="relay-label">운영자 제휴 전달용 요약 (복붙 1번으로 넘김)</div>
+            <pre class="relay-pre">${escapeHtml(cRelay)}</pre>
+            <div class="relay-row">
+              <button type="button" class="relay-btn" onclick="copyEncodedRelay('c_relayBox', '제휴 전달용 요약이 복사되었습니다.')">전달 문구 복사</button>
+              <button type="button" class="relay-btn kakao" onclick="copyEncodedRelay('c_relayBox', '복사 완료 · 카톡에 붙여넣으세요.');window.open('${KAKAO_OPENCHAT_URL}','_blank','noopener,noreferrer');">카톡으로 넘기기</button>
+            </div>
+          </div>
           <div class="done-actions">
             <button type="button" class="done-copy-btn" onclick="copyPlain('${receiptNo}').then(()=>showToast('접수번호(${receiptNo})가 복사되었습니다.'))">접수번호 복사 (${receiptNo})</button>
             ${kakaoFollow}
